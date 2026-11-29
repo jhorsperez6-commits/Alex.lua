@@ -11,6 +11,7 @@ TeleportService = game:GetService("TeleportService")
 SoundService = game:GetService("SoundService")
 Lighting = game:GetService("Lighting")
 MaterialService = game:GetService("MaterialService")
+VirtualUser = game:GetService("VirtualUser")
 
 player = Players.LocalPlayer
 while not player do task.wait() player = Players.LocalPlayer end
@@ -30,8 +31,8 @@ teamCheckEnabled = true
 espEnabled = false
 espLinesEnabled = false
 espBoxesEnabled = false
-visualColorMode = "Arcoíris"
-visualCurrentColor = Color3.fromRGB(255, 0, 120)
+visualColorMode = "Suave"
+visualCurrentColor = Color3.fromRGB(165, 180, 245)
 espSettings = { Glow = true }
 KillAllEnabled = false
 hitboxEnabled = false
@@ -48,6 +49,14 @@ speedValue = 26
 speedVariacion = true
 speedVarActual = 0
 speedVarTimer = 0
+
+-- Estado pestaña Extra
+noclipEnabled = false
+noclipSavedCollide = {}
+antiAfkEnabled = false
+dynamicFovEnabled = false
+dynamicFovAimRadius = 75
+dynamicFovBaseSaved = nil
 
 animacionActualActiva = nil
 misAnimacionesOriginales = nil
@@ -96,6 +105,7 @@ OriginalLighting = {
 DisabledEffects = {}
 HiddenAtmospheres = {}
 CharacterConnections = {}
+CharDescendantConnections = {}
 ToolConnections = {}
 ModifiedParts = {}
 WeaponLights = {}
@@ -387,6 +397,10 @@ end
 
 function tuneCharacter(character)
 	if not character or not ultra2Enabled then return end
+	if CharDescendantConnections[character] then
+		CharDescendantConnections[character]:Disconnect()
+		CharDescendantConnections[character] = nil
+	end
 	for _, desc in ipairs(character:GetDescendants()) do
 		if desc:IsA("BasePart") then
 			tunePart(desc, "character")
@@ -394,7 +408,7 @@ function tuneCharacter(character)
 			applyWeaponLife(desc)
 		end
 	end
-	character.DescendantAdded:Connect(function(desc)
+	CharDescendantConnections[character] = character.DescendantAdded:Connect(function(desc)
 		if not ultra2Enabled then return end
 		if desc:IsA("BasePart") then
 			tunePart(desc, "character")
@@ -458,6 +472,10 @@ function tuneEverything()
 end
 
 function restoreAllParts()
+	for char, conn in pairs(CharDescendantConnections) do
+		if conn then conn:Disconnect() end
+		CharDescendantConnections[char] = nil
+	end
 	for part, oldData in pairs(ModifiedParts) do
 		if part and part.Parent then
 			pcall(function()
@@ -685,15 +703,16 @@ for _, plr in ipairs(Players:GetPlayers()) do
 end
 
 function getVisualColor()
-    if visualColorMode == "Arcoíris" then
-        local hue = (os.clock() * 0.25) % 1
-        return Color3.fromHSV(hue, 1, 1)
-    elseif visualColorMode == "Rosa" then
-        return Color3.fromRGB(255, 105, 180)
+    if visualColorMode == "Rosa" then
+        return Color3.fromRGB(235, 130, 175)
+    elseif visualColorMode == "Rojo" then
+        return Color3.fromRGB(225, 85, 85)
     else
-        return Color3.fromRGB(255, 35, 35)
+        return Color3.fromRGB(165, 180, 245)
     end
 end
+
+visualCurrentColor = getVisualColor()
 
 function notify(title, text)
     warn("[" .. tostring(title) .. "] " .. tostring(text))
@@ -993,6 +1012,7 @@ Tabs = {
     KillAll = MainSection:Tab({ Title = "Kill All", Icon = "solar:danger-triangle-bold" }),
     RachaFarm = MainSection:Tab({ Title = "Racha Farm", Icon = "solar:flame-bold" }),
     Animaciones = MainSection:Tab({ Title = "Animaciones", Icon = "solar:smile-circle-bold" }),
+    Extra = TrollSection:Tab({ Title = "Extra", Icon = "solar:magic-stick-3-bold" }),
     Guardado = TrollSection:Tab({ Title = "Guardado", Icon = "solar:diskette-bold" }),
     Owners = OwnersSection:Tab({ Title = "Owners", Icon = "solar:crown-bold" })
 }
@@ -2746,11 +2766,89 @@ player.CharacterAdded:Connect(function(char)
     speedVarTimer = 0
 end)
 
+-- ================= FUNCIONES EXTRA (NOCLIP + ANTI-AFK + FOV DINÁMICO) =================
+function setNoclipState(active)
+    noclipEnabled = active
+    local char = player.Character
+    if not char then return end
+    if active then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                if noclipSavedCollide[part] == nil then
+                    noclipSavedCollide[part] = part.CanCollide
+                end
+                part.CanCollide = false
+            end
+        end
+    else
+        for part, oldVal in pairs(noclipSavedCollide) do
+            if part and part.Parent then
+                pcall(function() part.CanCollide = oldVal end)
+            end
+        end
+        table.clear(noclipSavedCollide)
+    end
+end
+
+RunService.Stepped:Connect(function()
+    if not noclipEnabled or flyEnabled then return end
+    local char = player.Character
+    if not char then return end
+    for _, part in ipairs(char:GetDescendants()) do
+        if part:IsA("BasePart") and part.CanCollide then
+            if noclipSavedCollide[part] == nil then
+                noclipSavedCollide[part] = true
+            end
+            part.CanCollide = false
+        end
+    end
+end)
+
+player.CharacterAdded:Connect(function()
+    table.clear(noclipSavedCollide)
+    if noclipEnabled then
+        task.wait(0.3)
+        if noclipEnabled then setNoclipState(true) end
+    end
+end)
+
+player.Idled:Connect(function()
+    if not antiAfkEnabled then return end
+    pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.zero)
+    end)
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp or not dynamicFovEnabled then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
+        if dynamicFovBaseSaved == nil then
+            dynamicFovBaseSaved = fovRadius
+        end
+        fovRadius = dynamicFovAimRadius
+        if UIElements.SliFOVSize then
+            pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if not dynamicFovEnabled then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton2 and dynamicFovBaseSaved ~= nil then
+        fovRadius = dynamicFovBaseSaved
+        dynamicFovBaseSaved = nil
+        if UIElements.SliFOVSize then
+            pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
+        end
+    end
+end)
+
 Tabs.Inicio:Section({ Title = "Aviso de Actualización", Icon = "solar:bell-bing-bold" })
 
 Tabs.Inicio:Paragraph({
-    Title = "Nueva pestaña: Grafico",
-    Desc = "• Se añadió la pestaña 'Grafico' (Key: alexander50).\n• Botón Analizar de 10 segundos al ejecutar antes de activar Ultra 2 y abrir el menú.\n• Incluye opciones para activar/desactivar gráficos Ultra 2, iluminación realista (indoor) y volver a los gráficos originales."
+    Title = "Actualización A L E X",
+    Desc = "• ESP filtrado por partida con estilo limpio y tonos suaves.\n• Pestaña 'Extra' con NoClip, Anti-AFK, FOV dinámico y limpieza visual.\n• Botón Analizar simple de 10 segundos antes de activar Ultra 2."
 })
 
 Tabs.Inicio:Section({ Title = "Perfil del Jugador", Icon = "solar:user-bold" })
@@ -3562,30 +3660,32 @@ Tabs.RachaFarm:Dropdown({
     end
 })
 
+-- ================= ESP MEJORADO (MISMA PARTIDA + ESTILO LIMPIO) =================
 Tabs.Vis:Section({ Title = "Configuración de ESP", Icon = "solar:eye-bold" })
 
 UIElements.TogEsp = Tabs.Vis:Toggle({
     Title = "ESP Jugadores",
+    Desc = "Solo muestra enemigos de tu misma partida.",
     Callback = function(s) espEnabled = s end
 })
 
 UIElements.TogEspLines = Tabs.Vis:Toggle({
-    Title = "Líneas",
-    Desc = "Dibuja líneas hacia los enemigos.",
+    Title = "Líneas suaves",
+    Desc = "Líneas discretas hacia enemigos en partida.",
     Value = false,
     Callback = function(s) espLinesEnabled = s end
 })
 
 UIElements.TogEspBoxes = Tabs.Vis:Toggle({
-    Title = "Cajas",
-    Desc = "Dibuja cajas alrededor de los enemigos.",
+    Title = "Cajas limpias",
+    Desc = "Marco fino y discreto alrededor del enemigo.",
     Value = false,
     Callback = function(s) espBoxesEnabled = s end
 })
 
 UIElements.TogVisFOV = Tabs.Vis:Toggle({
     Title = "FOV",
-    Desc = "Muestra el círculo FOV con el mismo color.",
+    Desc = "Muestra el círculo FOV con el mismo tono.",
     Value = false,
     Callback = function(s)
         fovVisiblePreference = s
@@ -3594,10 +3694,10 @@ UIElements.TogVisFOV = Tabs.Vis:Toggle({
 })
 
 UIElements.DropVisualColor = Tabs.Vis:Dropdown({
-    Title = "Color (Líneas, Cajas y FOV)",
-    Desc = "Los tres usan este mismo color.",
-    Values = { "Arcoíris", "Rosa", "Rojo" },
-    Value = "Arcoíris",
+    Title = "Tono (Líneas, Cajas y FOV)",
+    Desc = "Tonos suaves para no saturar la pantalla.",
+    Values = { "Suave", "Rosa", "Rojo" },
+    Value = "Suave",
     Callback = function(mode)
         visualColorMode = mode
         visualCurrentColor = getVisualColor()
@@ -3610,19 +3710,79 @@ Tabs.Vis:Space()
 Tabs.Vis:Section({ Title = "Filtros de ESP", Icon = "solar:filter-bold" })
 
 UIElements.TogEspGl = Tabs.Vis:Toggle({
-    Title = "Mostrar Resplandor",
+    Title = "Contorno sutil",
+    Desc = "Resalta el borde del enemigo sin tapar su modelo.",
     Value = true,
     Callback = function(s) espSettings.Glow = s end
 })
 
+local ATRIBUTOS_PARTIDA = { "Game", "Match", "Map", "Arena", "Round", "Room", "InstanceId", "ServerMatch" }
+
+function mismaPartidaConJugador(targetPlayer)
+    if not targetPlayer or targetPlayer == player then return false end
+    if not IsInMatchStrict() then return false end
+
+    local myChar = player.Character
+    local theirChar = targetPlayer.Character
+    if not myChar or not theirChar then return false end
+
+    for _, attr in ipairs(ATRIBUTOS_PARTIDA) do
+        local myVal = player:GetAttribute(attr)
+        local theirVal = targetPlayer:GetAttribute(attr)
+        if myVal == nil then myVal = myChar:GetAttribute(attr) end
+        if theirVal == nil then theirVal = theirChar:GetAttribute(attr) end
+
+        if myVal ~= nil and myVal ~= "" and theirVal ~= nil and theirVal ~= "" then
+            if tostring(myVal) ~= tostring(theirVal) then
+                return false
+            end
+        elseif (myVal ~= nil and myVal ~= "") ~= (theirVal ~= nil and theirVal ~= "") then
+            return false
+        end
+    end
+
+    local myLobby = player:GetAttribute("InLobby")
+    local theirLobby = targetPlayer:GetAttribute("InLobby")
+    if myLobby == false and theirLobby == true then
+        return false
+    end
+
+    return true
+end
+
+function esObjetivoValidoESP(targetPlayer)
+    if not mismaPartidaConJugador(targetPlayer) then return false end
+    if not isEnemy(targetPlayer) then return false end
+
+    local char = targetPlayer.Character
+    if not char or serverDeadCharacters[char] == true then return false end
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local head = char:FindFirstChild("Head")
+    if not hum or hum.Health <= 0 or not hrp or not head then return false end
+    if char:FindFirstChildOfClass("ForceField") then return false end
+
+    if targetPlayer.Team then
+        local tName = string.lower(targetPlayer.Team.Name)
+        if string.find(tName, "lobby") or string.find(tName, "spectat") or string.find(tName, "espectador") or string.find(tName, "menu") or string.find(tName, "dead") then
+            return false
+        end
+    end
+
+    return true
+end
+
 activeESPs = {}
-MAX_ESP_DISTANCE = 1500
+MAX_ESP_DISTANCE = 600
 
 serverDeadCharacters = setmetatable({}, { __mode = "k" })
 
 function cleanESP(targetPlayer)
     if activeESPs[targetPlayer] then
-        if activeESPs[targetPlayer].Highlight then activeESPs[targetPlayer].Highlight:Destroy() end
+        if activeESPs[targetPlayer].Highlight then
+            pcall(function() activeESPs[targetPlayer].Highlight:Destroy() end)
+        end
         activeESPs[targetPlayer] = nil
     end
 end
@@ -3680,8 +3840,8 @@ fovRingCorner = Instance.new("UICorner", fovRingFrame)
 fovRingCorner.CornerRadius = UDim.new(1, 0)
 
 fovRingStroke = Instance.new("UIStroke", fovRingFrame)
-fovRingStroke.Thickness = 1.8
-fovRingStroke.Transparency = 0.05
+fovRingStroke.Thickness = 1.2
+fovRingStroke.Transparency = 0.25
 
 uiLines = {}
 uiBoxes = {}
@@ -3692,6 +3852,7 @@ function getOrCreateLine(p)
         f.Name = "Line_" .. p.Name
         f.AnchorPoint = Vector2.new(0.5, 0.5)
         f.BorderSizePixel = 0
+        f.BackgroundTransparency = 0.35
         f.Visible = false
         f.Parent = visOverlayGui
         uiLines[p] = f
@@ -3707,9 +3868,13 @@ function getOrCreateBox(p)
         sq.BorderSizePixel = 0
         sq.Visible = false
         sq.Parent = visOverlayGui
+
+        local cr = Instance.new("UICorner", sq)
+        cr.CornerRadius = UDim.new(0, 4)
+
         local st = Instance.new("UIStroke", sq)
-        st.Thickness = 1.8
-        st.Transparency = 0.05
+        st.Thickness = 1.2
+        st.Transparency = 0.2
         uiBoxes[p] = sq
     end
     return uiBoxes[p]
@@ -3730,30 +3895,38 @@ task.spawn(function()
         local col = getVisualColor()
         if espEnabled and IsInMatchStrict() then
             local myChar = player.Character
-            local myHead = myChar and myChar:FindFirstChild("Head")
-            local myPos = myHead and myHead.Position
-            for _, p in pairs(Players:GetPlayers()) do
+            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+            local myPos = myRoot and myRoot.Position
+
+            for _, p in ipairs(Players:GetPlayers()) do
                 if p ~= player then
                     local char = p.Character
-                    local serverConfirmedDead = char and serverDeadCharacters[char] == true
-                    if char and not serverConfirmedDead and char:FindFirstChild("Head") and isEnemy(p) then
-                        local targetHead = char.Head
-                        local dist = myPos and (targetHead.Position - myPos).Magnitude or 0
+                    if esObjetivoValidoESP(p) and char then
+                        local hrp = char:FindFirstChild("HumanoidRootPart")
+                        local dist = (myPos and hrp) and (hrp.Position - myPos).Magnitude or 0
                         if dist <= MAX_ESP_DISTANCE then
-                            if activeESPs[p] and activeESPs[p].Char ~= char then cleanESP(p) end
+                            if activeESPs[p] and activeESPs[p].Char ~= char then
+                                cleanESP(p)
+                            end
                             if not activeESPs[p] then
                                 local highlight = Instance.new("Highlight")
                                 highlight.Name = p.Name .. "_Glow"
-                                highlight.FillTransparency = 1
-                                highlight.OutlineTransparency = 0
+                                highlight.FillColor = col
+                                highlight.FillTransparency = 0.92
+                                highlight.OutlineTransparency = 0.25
                                 highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
                                 highlight.Adornee = char
                                 highlight.Parent = espFolder
                                 activeESPs[p] = { Highlight = highlight, Char = char }
                             end
                             local espObj = activeESPs[p]
-                            if espObj.Highlight.Enabled ~= espSettings.Glow then espObj.Highlight.Enabled = espSettings.Glow end
-                            if espObj.Highlight.OutlineColor ~= col then espObj.Highlight.OutlineColor = col end
+                            if espObj.Highlight.Enabled ~= espSettings.Glow then
+                                espObj.Highlight.Enabled = espSettings.Glow
+                            end
+                            if espObj.Highlight.OutlineColor ~= col then
+                                espObj.Highlight.OutlineColor = col
+                                espObj.Highlight.FillColor = col
+                            end
                         else
                             cleanESP(p)
                         end
@@ -3763,7 +3936,9 @@ task.spawn(function()
                 end
             end
         else
-            for _, p in pairs(Players:GetPlayers()) do cleanESP(p) end
+            for _, p in ipairs(Players:GetPlayers()) do
+                cleanESP(p)
+            end
         end
     end
 end)
@@ -3784,21 +3959,22 @@ RunService.RenderStepped:Connect(function()
         fovRingFrame.Visible = false
     end
 
-    local inMatch = IsInMatchStrict()
-    local originScreen = Vector2.new(vp.X / 2, vp.Y)
+    local myChar = player.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local myPos = myRoot and myRoot.Position
+    local originScreen = Vector2.new(vp.X / 2, vp.Y - 12)
 
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= player then
             local char = p.Character
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
             local hrp = char and char:FindFirstChild("HumanoidRootPart")
             local head = char and char:FindFirstChild("Head")
-            local dead = serverDeadCharacters[char] == true or not hum or hum.Health <= 0
+            local dist = (myPos and hrp) and (hrp.Position - myPos).Magnitude or 0
 
-            if inMatch and char and not dead and hrp and head and isEnemy(p) and cam then
+            if esObjetivoValidoESP(p) and hrp and head and cam and dist <= MAX_ESP_DISTANCE then
                 local rootPos, rootVis = cam:WorldToViewportPoint(hrp.Position)
-                local topPos = cam:WorldToViewportPoint(head.Position + Vector3.new(0, 0.75, 0))
-                local botPos = cam:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3.1, 0))
+                local topPos = cam:WorldToViewportPoint(head.Position + Vector3.new(0, 0.7, 0))
+                local botPos = cam:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3.0, 0))
 
                 if rootVis and rootPos.Z > 0 then
                     local targetPt = Vector2.new(rootPos.X, botPos.Y)
@@ -3809,7 +3985,7 @@ RunService.RenderStepped:Connect(function()
                         local len = math.max(2, diff.Magnitude)
                         local ang = math.atan2(diff.Y, diff.X)
                         local mid = (originScreen + targetPt) / 2
-                        ln.Size = UDim2.fromOffset(len, 2)
+                        ln.Size = UDim2.fromOffset(len, 1)
                         ln.Position = UDim2.fromOffset(mid.X, mid.Y)
                         ln.Rotation = math.deg(ang)
                         ln.BackgroundColor3 = col
@@ -3819,8 +3995,8 @@ RunService.RenderStepped:Connect(function()
                     end
 
                     if espBoxesEnabled then
-                        local boxH = math.clamp(math.abs(botPos.Y - topPos.Y), 16, 600)
-                        local boxW = math.clamp(boxH * 0.58, 12, 420)
+                        local boxH = math.clamp(math.abs(botPos.Y - topPos.Y), 16, 520)
+                        local boxW = math.clamp(boxH * 0.54, 12, 360)
                         local x0 = rootPos.X - boxW / 2
                         local y0 = math.min(topPos.Y, botPos.Y)
                         local sq = getOrCreateBox(p)
@@ -4123,6 +4299,78 @@ Tabs.Animaciones:Button({
     end
 })
 
+-- ================= PESTAÑA EXTRA =================
+Tabs.Extra:Section({ Title = "Utilidades de Juego", Icon = "solar:magic-stick-3-bold" })
+
+UIElements.TogNoclip = Tabs.Extra:Toggle({
+    Title = "NoClip",
+    Desc = "Atraviesa partes sólidas mientras está activo y restaura colisiones al apagar.",
+    Value = false,
+    Callback = function(v)
+        setNoclipState(v)
+        notify("A L E X", v and "NoClip activado." or "NoClip desactivado.")
+    end
+})
+
+UIElements.TogAntiAfk = Tabs.Extra:Toggle({
+    Title = "Anti-AFK",
+    Desc = "Evita desconexiones por inactividad en partidas o lobbies.",
+    Value = false,
+    Callback = function(v)
+        antiAfkEnabled = v
+        notify("A L E X", v and "Anti-AFK activado." or "Anti-AFK desactivado.")
+    end
+})
+
+Tabs.Extra:Space()
+Tabs.Extra:Divider()
+Tabs.Extra:Space()
+Tabs.Extra:Section({ Title = "FOV Dinámico", Icon = "solar:radar-bold" })
+
+UIElements.TogDynamicFov = Tabs.Extra:Toggle({
+    Title = "Reducir FOV al apuntar",
+    Desc = "Cierra el círculo FOV al mantener clic derecho y recupera el tamaño anterior al soltar.",
+    Value = false,
+    Callback = function(v)
+        dynamicFovEnabled = v
+        if not v and dynamicFovBaseSaved ~= nil then
+            fovRadius = dynamicFovBaseSaved
+            dynamicFovBaseSaved = nil
+            if UIElements.SliFOVSize then
+                pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
+            end
+        end
+    end
+})
+
+Tabs.Extra:Slider({
+    Title = "FOV al apuntar",
+    Desc = "Radio aplicado mientras mantienes apuntado.",
+    Step = 1,
+    Value = { Min = 20, Max = 300, Default = 75 },
+    Callback = function(v)
+        dynamicFovAimRadius = v
+    end
+})
+
+Tabs.Extra:Space()
+Tabs.Extra:Divider()
+Tabs.Extra:Space()
+Tabs.Extra:Section({ Title = "Limpieza Rápida", Icon = "solar:broom-bold" })
+
+Tabs.Extra:Button({
+    Title = "Limpiar Visuales de Jugadores",
+    Desc = "Oculta y limpia líneas, cajas y resplandores activos de ESP.",
+    Icon = "solar:eye-closed-bold",
+    Callback = function()
+        for _, p in ipairs(Players:GetPlayers()) do
+            cleanESP(p)
+            hidePlayerVisuals(p)
+        end
+        notify("A L E X", "Visuales de ESP limpiados.")
+    end
+})
+
 Tabs.Owners:Section({ Title = "CREADOR OFICIAL", Icon = "solar:crown-bold" })
 
 ownersPara = Tabs.Owners:Paragraph({
@@ -4250,7 +4498,10 @@ Tabs.Guardado:Button({
                 ["Speed Variacion"] = speedVariacion,
                 ["KillAll Instant"] = KILLALL_INSTANT_MODE,
                 ["KillAll Solo Cuchillo"] = KILLALL_REQUIRE_KNIFE,
-                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY
+                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY,
+                ["NoClip"] = noclipEnabled,
+                ["Anti-AFK"] = antiAfkEnabled,
+                ["FOV Dinamico"] = dynamicFovEnabled
             },
             Sliders = {
                 ["Tamaño del FOV"] = fovRadius,
@@ -4260,7 +4511,8 @@ Tabs.Guardado:Button({
                 ["Velocidad Speed"] = speedValue,
                 ["KillAll Distancia Max"] = KILLALL_MAX_TARGET_DISTANCE,
                 ["KillAll Swing"] = KILLALL_SWING_INTERVAL,
-                ["KillAll Recorrido"] = KILLALL_MOVE_SPEED
+                ["KillAll Recorrido"] = KILLALL_MOVE_SPEED,
+                ["FOV al apuntar"] = dynamicFovAimRadius
             },
             Colors = {
                 ["Color de Hitbox"] = {R = hitboxColor.R, G = hitboxColor.G, B = hitboxColor.B},
@@ -4338,6 +4590,18 @@ Tabs.Guardado:Button({
                         if not speedEnabled then speedRestaurar() end
                     end
                     if decoded.Toggles["Speed Variacion"] ~= nil then speedVariacion = decoded.Toggles["Speed Variacion"] end
+                    if decoded.Toggles["NoClip"] ~= nil then
+                        setNoclipState(decoded.Toggles["NoClip"])
+                        secureLoadToggle(UIElements.TogNoclip, decoded.Toggles["NoClip"])
+                    end
+                    if decoded.Toggles["Anti-AFK"] ~= nil then
+                        antiAfkEnabled = decoded.Toggles["Anti-AFK"]
+                        secureLoadToggle(UIElements.TogAntiAfk, antiAfkEnabled)
+                    end
+                    if decoded.Toggles["FOV Dinamico"] ~= nil then
+                        dynamicFovEnabled = decoded.Toggles["FOV Dinamico"]
+                        secureLoadToggle(UIElements.TogDynamicFov, dynamicFovEnabled)
+                    end
                 end
                 if decoded.Sliders then
                     if decoded.Sliders["Tamaño del FOV"] ~= nil then fovRadius = decoded.Sliders["Tamaño del FOV"] secureLoadToggle(UIElements.SliFOVSize, fovRadius) end
@@ -4348,6 +4612,7 @@ Tabs.Guardado:Button({
                     if decoded.Sliders["KillAll Distancia Max"] ~= nil then KILLALL_MAX_TARGET_DISTANCE = decoded.Sliders["KillAll Distancia Max"] end
                     if decoded.Sliders["KillAll Swing"] ~= nil then KILLALL_SWING_INTERVAL = decoded.Sliders["KillAll Swing"] end
                     if decoded.Sliders["KillAll Recorrido"] ~= nil then KILLALL_MOVE_SPEED = decoded.Sliders["KillAll Recorrido"] end
+                    if decoded.Sliders["FOV al apuntar"] ~= nil then dynamicFovAimRadius = decoded.Sliders["FOV al apuntar"] end
                 end
                 if decoded.Colors then
                     if decoded.Colors["Color de Hitbox"] then
