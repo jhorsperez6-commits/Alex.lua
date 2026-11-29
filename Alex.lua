@@ -50,14 +50,6 @@ speedVariacion = true
 speedVarActual = 0
 speedVarTimer = 0
 
--- Estado pestaña Extra
-noclipEnabled = false
-noclipSavedCollide = {}
-antiAfkEnabled = false
-dynamicFovEnabled = false
-dynamicFovAimRadius = 75
-dynamicFovBaseSaved = nil
-
 animacionActualActiva = nil
 misAnimacionesOriginales = nil
 UIElements = {}
@@ -65,13 +57,13 @@ NotificationsEnabled = false
 
 Keybinds = { ToggleUI = "RightControl", ToggleKillAll = "K", ToggleFly = "F" }
 
--- ================= SISTEMA DE GRÁFICOS ULTRA 2 =================
+-- ================= GRÁFICO BETA MEJORADO (SIN QUEMAR EN BLANCO) =================
 GRAPHIC_KEY = "alexander50"
 graficoKeyUnlocked = false
 ultra2Enabled = false
 realisticLightEnabled = false
-currentWindSpeed = 21
-currentWindDir = Vector3.new(0.84, 0.17, -0.51).Unit
+currentWindSpeed = 20
+currentWindDir = Vector3.new(0.8, 0.12, -0.58).Unit
 
 if _G.DuelosU2_MapConn then
 	_G.DuelosU2_MapConn:Disconnect()
@@ -110,60 +102,61 @@ ToolConnections = {}
 ModifiedParts = {}
 WeaponLights = {}
 WeaponPulseData = {}
+WeaponEffects = {}
 
 GRAPHIC_CONFIG = {
-	clockTime = 16.45,
-	latitude = 24,
-	brightness = 2.55,
-	exposure = 0.04,
-	softness = 0.17,
-	ambient = Color3.fromRGB(62, 60, 76),
-	outdoorAmbient = Color3.fromRGB(112, 104, 118),
-	shiftTop = Color3.fromRGB(252, 206, 162),
-	shiftBottom = Color3.fromRGB(52, 56, 82),
-	ccBrightness = 0.005,
-	ccContrast = 0.25,
-	ccSaturation = 0.15,
-	ccTint = Color3.fromRGB(252, 244, 236),
-	bloomIntensity = 0.20,
-	bloomSize = 24,
-	bloomThreshold = 1.12,
+	clockTime = 16.6,
+	latitude = 26,
+	brightness = 1.65,
+	exposure = -0.05,
+	softness = 0.22,
+	ambient = Color3.fromRGB(78, 84, 108),
+	outdoorAmbient = Color3.fromRGB(110, 118, 148),
+	shiftTop = Color3.fromRGB(245, 212, 182),
+	shiftBottom = Color3.fromRGB(76, 86, 124),
+	ccBrightness = -0.02,
+	ccContrast = 0.14,
+	ccSaturation = 0.10,
+	ccTint = Color3.fromRGB(246, 248, 255),
+	bloomIntensity = 0.22,
+	bloomSize = 20,
+	bloomThreshold = 1.05,
 	sunIntensity = 0.16,
-	sunSpread = 0.90,
-	atmDensity = 0.21,
-	atmOffset = 0.17,
-	atmColor = Color3.fromRGB(212, 182, 178),
-	atmDecay = Color3.fromRGB(76, 68, 100),
-	atmGlare = 0.24,
-	atmHaze = 0.92,
-	dofFar = 0.09,
-	dofNear = 0.012,
-	dofFocus = 38,
-	dofRadius = 46,
-	cloudCover = 0.60,
-	cloudDensity = 0.76,
-	cloudColor = Color3.fromRGB(244, 214, 194),
-	waterColor = Color3.fromRGB(26, 44, 68),
-	charMetalRef = 0.42,
-	charFabricRef = 0.06,
-	charSkinPlasticRef = 0.07,
-	charGlassRef = 0.28,
+	sunSpread = 0.65,
+	atmDensity = 0.14,
+	atmOffset = 0.08,
+	atmColor = Color3.fromRGB(190, 202, 232),
+	atmDecay = Color3.fromRGB(98, 110, 152),
+	atmGlare = 0.12,
+	atmHaze = 0.45,
+	dofFar = 0.08,
+	dofNear = 0.0,
+	dofFocus = 48,
+	dofRadius = 56,
+	cloudCover = 0.52,
+	cloudDensity = 0.62,
+	cloudColor = Color3.fromRGB(232, 236, 246),
+	waterColor = Color3.fromRGB(36, 108, 176),
+	charMetalRef = 0.36,
+	charFabricRef = 0.05,
+	charSkinPlasticRef = 0.04,
+	charGlassRef = 0.32,
 	weaponMetalRef = 0.48,
-	weaponGlassRef = 0.36,
-	weaponSurfaceRef = 0.16,
-	weaponLightBrightness = 0.95,
-	weaponLightRange = 8.0,
-	mapMetalRef = 0.40,
-	mapGlassRef = 0.32,
-	mapSurfaceRef = 0.10,
-	indoorAmbient = Color3.fromRGB(118, 112, 124),
-	indoorOutdoorAmbient = Color3.fromRGB(148, 138, 148),
-	indoorBrightness = 2.85,
-	indoorExposure = 0.11,
-	windSpeed = 21,
-	windDir = Vector3.new(0.84, 0.17, -0.51).Unit,
-	breezeRate = 28,
-	breezeColor = Color3.fromRGB(246, 226, 208),
+	weaponGlassRef = 0.42,
+	weaponSurfaceRef = 0.12,
+	weaponLightBrightness = 1.6,
+	weaponLightRange = 11,
+	mapMetalRef = 0.28,
+	mapGlassRef = 0.28,
+	mapSurfaceRef = 0.02,
+	indoorAmbient = Color3.fromRGB(96, 102, 128),
+	indoorOutdoorAmbient = Color3.fromRGB(122, 130, 160),
+	indoorBrightness = 1.75,
+	indoorExposure = 0.0,
+	windSpeed = 20,
+	windDir = Vector3.new(0.8, 0.12, -0.58).Unit,
+	breezeRate = 26,
+	breezeColor = Color3.fromRGB(218, 228, 245),
 }
 
 breezeAnchor = Instance.new("Part")
@@ -179,14 +172,14 @@ breezeAnchor.Parent = workspace
 breezeEmitter = Instance.new("ParticleEmitter")
 breezeEmitter.Name = "DuelosU2_BreezeEmitter"
 breezeEmitter.Enabled = false
-breezeEmitter.LightEmission = 0.20
-breezeEmitter.LightInfluence = 0.80
-breezeEmitter.Lifetime = NumberRange.new(2.2, 3.8)
+breezeEmitter.LightEmission = 0.1
+breezeEmitter.LightInfluence = 0.85
+breezeEmitter.Lifetime = NumberRange.new(2.0, 3.2)
 breezeEmitter.Rate = 0
 breezeEmitter.Rotation = NumberRange.new(0, 360)
 breezeEmitter.RotSpeed = NumberRange.new(-42, 42)
 breezeEmitter.Speed = NumberRange.new(12, 22)
-breezeEmitter.SpreadAngle = Vector2.new(28, 14)
+breezeEmitter.SpreadAngle = Vector2.new(26, 14)
 breezeEmitter.Size = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 0.04),
 	NumberSequenceKeypoint.new(0.5, 0.08),
@@ -194,8 +187,8 @@ breezeEmitter.Size = NumberSequence.new({
 })
 breezeEmitter.Transparency = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.2, 0.72),
-	NumberSequenceKeypoint.new(0.8, 0.74),
+	NumberSequenceKeypoint.new(0.25, 0.72),
+	NumberSequenceKeypoint.new(0.75, 0.76),
 	NumberSequenceKeypoint.new(1, 1),
 })
 breezeEmitter.Parent = breezeAnchor
@@ -214,9 +207,9 @@ indoorFillLight = Instance.new("PointLight")
 indoorFillLight.Name = "DuelosU2_IndoorFillLight"
 indoorFillLight.Enabled = false
 indoorFillLight.Shadows = false
-indoorFillLight.Color = Color3.fromRGB(255, 238, 218)
-indoorFillLight.Brightness = 1.55
-indoorFillLight.Range = 36
+indoorFillLight.Color = Color3.fromRGB(224, 232, 248)
+indoorFillLight.Brightness = 0.75
+indoorFillLight.Range = 24
 indoorFillLight.Parent = indoorFillAnchor
 
 function configureBreeze(active)
@@ -241,22 +234,27 @@ end
 
 function isNeutralColor(c)
 	local _, s, v = c:ToHSV()
-	return s < 0.14 or (v > 0.92 and s < 0.18) or v < 0.08
+	return s < 0.14 or (v > 0.95 and s < 0.18) or v < 0.08
 end
 
 function detectTrueWeaponColor(container)
-	if not container then return Color3.fromRGB(224, 198, 255) end
+	if not container then return Color3.fromRGB(95, 210, 255) end
 	for _, d in ipairs(container:GetDescendants()) do
 		if d:IsA("Light") and d.Name ~= "DuelosU2_WeaponLight" then
-			if not isNeutralColor(d.Color) then return d.Color end
+			if not isNeutralColor(d.Color) then
+				local h, s, v = d.Color:ToHSV()
+				return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
+			end
 		end
 	end
 	for _, d in ipairs(container:GetDescendants()) do
 		if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
-			local c = d.Color.Keypoints[1] and d.Color.Keypoints[1].Value
-			if c and not isNeutralColor(c) then
-				local h, s, v = c:ToHSV()
-				return Color3.fromHSV(h, math.clamp(s, 0.28, 0.95), math.clamp(v, 0.48, 1.0))
+			if d.Name ~= "DuelosU2_WeaponAura" and d.Name ~= "DuelosU2_WeaponSpark" then
+				local c = d.Color.Keypoints[1] and d.Color.Keypoints[1].Value
+				if c and not isNeutralColor(c) then
+					local h, s, v = c:ToHSV()
+					return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
+				end
 			end
 		end
 	end
@@ -266,10 +264,10 @@ function detectTrueWeaponColor(container)
 		if d:IsA("BasePart") and d.Transparency < 0.95 then
 			local c = d.Color
 			local _, s, v = c:ToHSV()
-			if s >= 0.14 and v >= 0.10 then
-				local neonBonus = (d.Material == Enum.Material.Neon) and 0.55 or 0
-				local meshBonus = (d:IsA("MeshPart") or d:FindFirstChildOfClass("SpecialMesh")) and 0.18 or 0
-				local score = (s * 1.40) + (v * 0.25) + neonBonus + meshBonus
+			if s >= 0.14 and v >= 0.12 then
+				local neonBonus = (d.Material == Enum.Material.Neon) and 0.9 or 0
+				local meshBonus = (d:IsA("MeshPart") or d:FindFirstChildOfClass("SpecialMesh")) and 0.3 or 0
+				local score = (s * 1.6) + (v * 0.35) + neonBonus + meshBonus
 				if score > bestScore then
 					bestScore = score
 					bestColor = c
@@ -279,9 +277,9 @@ function detectTrueWeaponColor(container)
 	end
 	if bestColor then
 		local h, s, v = bestColor:ToHSV()
-		return Color3.fromHSV(h, math.clamp(s * 0.95, 0.28, 0.95), math.clamp(v * 0.98, 0.48, 1.0))
+		return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
 	end
-	return Color3.fromRGB(232, 212, 194)
+	return Color3.fromRGB(95, 210, 255)
 end
 
 function isWeaponLikeName(name)
@@ -297,10 +295,46 @@ function isWeaponLikeName(name)
 	return false
 end
 
+function enhanceWeaponEffectsOnly(weaponObj)
+	if not weaponObj then return end
+	if not WeaponEffects[weaponObj] then
+		WeaponEffects[weaponObj] = {}
+	end
+	for _, desc in ipairs(weaponObj:GetDescendants()) do
+		if desc:IsA("ParticleEmitter") and desc.Name ~= "DuelosU2_WeaponAura" and desc.Name ~= "DuelosU2_WeaponSpark" then
+			if not WeaponEffects[weaponObj][desc] then
+				WeaponEffects[weaponObj][desc] = {
+					LightEmission = desc.LightEmission,
+					Rate = desc.Rate
+				}
+			end
+			pcall(function()
+				desc.LightEmission = 0.65
+				if desc.Rate > 0 then
+					desc.Rate = math.min(desc.Rate * 1.35, 80)
+				end
+			end)
+		elseif desc:IsA("Trail") or desc:IsA("Beam") then
+			if not WeaponEffects[weaponObj][desc] then
+				WeaponEffects[weaponObj][desc] = {
+					LightEmission = desc.LightEmission,
+					WidthScale = desc.WidthScale
+				}
+			end
+			pcall(function()
+				desc.LightEmission = 0.65
+				if desc:IsA("Trail") then
+					desc.WidthScale = NumberSequence.new(1.25)
+				end
+			end)
+		end
+	end
+end
+
 function applyWeaponLife(weaponObj)
 	if not weaponObj or not ultra2Enabled then return end
 	if not (weaponObj:IsA("Tool") or weaponObj:IsA("Model")) then return end
-	local trueCol = detectTrueWeaponColor(weaponObj)
+	local effectCol = detectTrueWeaponColor(weaponObj)
 	local anchor = weaponObj:FindFirstChild("Handle") or (weaponObj:IsA("Model") and weaponObj.PrimaryPart)
 	if not anchor then
 		for _, d in ipairs(weaponObj:GetDescendants()) do
@@ -310,6 +344,7 @@ function applyWeaponLife(weaponObj)
 			end
 		end
 	end
+
 	for _, desc in ipairs(weaponObj:GetDescendants()) do
 		if desc:IsA("BasePart") and desc.Transparency < 0.98 then
 			if not ModifiedParts[desc] then
@@ -322,12 +357,15 @@ function applyWeaponLife(weaponObj)
 			elseif mat == Enum.Material.Glass then
 				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponGlassRef)
 			elseif mat == Enum.Material.Neon then
-				desc.Reflectance = math.max(desc.Reflectance, 0.16)
+				desc.Reflectance = math.max(desc.Reflectance, 0.15)
 			else
 				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponSurfaceRef)
 			end
 		end
 	end
+
+	enhanceWeaponEffectsOnly(weaponObj)
+
 	if anchor then
 		local light = WeaponLights[weaponObj]
 		if not light or not light.Parent then
@@ -339,7 +377,7 @@ function applyWeaponLife(weaponObj)
 			light.Shadows = false
 			light.Parent = anchor
 		end
-		light.Color = trueCol
+		light.Color = effectCol
 		light.Brightness = GRAPHIC_CONFIG.weaponLightBrightness
 		light.Range = GRAPHIC_CONFIG.weaponLightRange
 		WeaponLights[weaponObj] = light
@@ -348,10 +386,59 @@ function applyWeaponLife(weaponObj)
 			base = GRAPHIC_CONFIG.weaponLightBrightness,
 			phase = (tick() % 6.28),
 		}
+
+		local aura = anchor:FindFirstChild("DuelosU2_WeaponAura")
+		if not aura then
+			aura = Instance.new("ParticleEmitter")
+			aura.Name = "DuelosU2_WeaponAura"
+			aura.LightEmission = 0.65
+			aura.LightInfluence = 0.35
+			aura.Lifetime = NumberRange.new(0.28, 0.52)
+			aura.Rate = 24
+			aura.Speed = NumberRange.new(1.5, 3.5)
+			aura.SpreadAngle = Vector2.new(180, 180)
+			aura.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.22),
+				NumberSequenceKeypoint.new(0.5, 0.12),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			aura.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.25),
+				NumberSequenceKeypoint.new(0.7, 0.55),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			aura.Parent = anchor
+		end
+		aura.Color = ColorSequence.new(effectCol)
+		aura.Enabled = true
+
+		local spark = anchor:FindFirstChild("DuelosU2_WeaponSpark")
+		if not spark then
+			spark = Instance.new("ParticleEmitter")
+			spark.Name = "DuelosU2_WeaponSpark"
+			spark.LightEmission = 0.7
+			spark.LightInfluence = 0.3
+			spark.Lifetime = NumberRange.new(0.18, 0.35)
+			spark.Rate = 16
+			spark.Speed = NumberRange.new(2.5, 5.5)
+			spark.SpreadAngle = Vector2.new(180, 180)
+			spark.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.1),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			spark.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.15),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			spark.Parent = anchor
+		end
+		spark.Color = ColorSequence.new(Color3.new(1, 1, 1), effectCol)
+		spark.Enabled = true
 	end
+
 	if not ToolConnections[weaponObj] then
 		ToolConnections[weaponObj] = weaponObj.DescendantAdded:Connect(function(desc)
-			if ultra2Enabled and (desc:IsA("BasePart") or desc:IsA("MeshPart") or desc:IsA("SpecialMesh")) then
+			if ultra2Enabled and (desc:IsA("BasePart") or desc:IsA("MeshPart") or desc:IsA("SpecialMesh") or desc:IsA("ParticleEmitter") or desc:IsA("Trail")) then
 				applyWeaponLife(weaponObj)
 			end
 		end)
@@ -485,11 +572,30 @@ function restoreAllParts()
 		end
 	end
 	table.clear(ModifiedParts)
+	for wObj, effMap in pairs(WeaponEffects) do
+		if wObj and wObj.Parent then
+			for eff, oldEff in pairs(effMap) do
+				if eff and eff.Parent then
+					pcall(function()
+						if oldEff.LightEmission ~= nil then eff.LightEmission = oldEff.LightEmission end
+						if oldEff.Rate ~= nil then eff.Rate = oldEff.Rate end
+						if oldEff.WidthScale ~= nil and eff:IsA("Trail") then eff.WidthScale = oldEff.WidthScale end
+					end)
+				end
+			end
+		end
+	end
+	table.clear(WeaponEffects)
 	for _, wLight in pairs(WeaponLights) do
 		if wLight and wLight.Parent then wLight:Destroy() end
 	end
 	table.clear(WeaponLights)
 	table.clear(WeaponPulseData)
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj.Name == "DuelosU2_WeaponAura" or obj.Name == "DuelosU2_WeaponSpark" then
+			pcall(function() obj:Destroy() end)
+		end
+	end
 	for _, conn in pairs(ToolConnections) do
 		if conn then conn:Disconnect() end
 	end
@@ -568,7 +674,7 @@ end
 function applyUltra2Graphics()
 	ultra2Enabled = true
 	local p = GRAPHIC_CONFIG
-	configureEngine()
+	pcall(configureEngine)
 	for _, child in ipairs(Lighting:GetChildren()) do
 		if not string.find(child.Name, "DuelosU2_") then
 			if child:IsA("PostEffect") and child.Enabled then
@@ -576,25 +682,27 @@ function applyUltra2Graphics()
 				table.insert(DisabledEffects, child)
 			elseif child:IsA("Atmosphere") and HiddenAtmospheres[child] == nil then
 				HiddenAtmospheres[child] = child.Density
-				child.Density = 0
+				pcall(function() child.Density = 0 end)
 			end
 		end
 	end
 	for _, child in ipairs(Lighting:GetChildren()) do
 		if string.find(child.Name, "DuelosU2_") then child:Destroy() end
 	end
-	Lighting.GlobalShadows = true
-	Lighting.Brightness = p.brightness
-	Lighting.ClockTime = p.clockTime
-	Lighting.GeographicLatitude = p.latitude
-	Lighting.ExposureCompensation = p.exposure
-	Lighting.ShadowSoftness = p.softness
-	Lighting.Ambient = p.ambient
-	Lighting.OutdoorAmbient = p.outdoorAmbient
-	Lighting.ColorShift_Top = p.shiftTop
-	Lighting.ColorShift_Bottom = p.shiftBottom
-	Lighting.EnvironmentDiffuseScale = 1
-	Lighting.EnvironmentSpecularScale = 1
+	pcall(function()
+		Lighting.GlobalShadows = true
+		Lighting.Brightness = p.brightness
+		Lighting.ClockTime = p.clockTime
+		Lighting.GeographicLatitude = p.latitude
+		Lighting.ExposureCompensation = p.exposure
+		Lighting.ShadowSoftness = p.softness
+		Lighting.Ambient = p.ambient
+		Lighting.OutdoorAmbient = p.outdoorAmbient
+		Lighting.ColorShift_Top = p.shiftTop
+		Lighting.ColorShift_Bottom = p.shiftBottom
+		Lighting.EnvironmentDiffuseScale = 0.85
+		Lighting.EnvironmentSpecularScale = 0.85
+	end)
 
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "DuelosU2_Color"
@@ -637,11 +745,13 @@ function applyUltra2Graphics()
 
 	local terrain = workspace:FindFirstChildOfClass("Terrain")
 	if terrain then
-		terrain.WaterReflectance = 1
-		terrain.WaterTransparency = 0.85
-		terrain.WaterWaveSize = 0.18
-		terrain.WaterWaveSpeed = 10
-		terrain.WaterColor = p.waterColor
+		pcall(function()
+			terrain.WaterReflectance = 0.85
+			terrain.WaterTransparency = 0.85
+			terrain.WaterWaveSize = 0.16
+			terrain.WaterWaveSpeed = 9
+			terrain.WaterColor = p.waterColor
+		end)
 		local oldClouds = terrain:FindFirstChild("DuelosU2_Clouds")
 		if oldClouds then oldClouds:Destroy() end
 		local clouds = Instance.new("Clouds")
@@ -652,9 +762,9 @@ function applyUltra2Graphics()
 		clouds.Parent = terrain
 	end
 
-	syncIndoorRealisticLight()
-	configureBreeze(true)
-	tuneEverything()
+	pcall(syncIndoorRealisticLight)
+	pcall(configureBreeze, true)
+	pcall(tuneEverything)
 
 	if _G.DuelosU2_LoopConn then
 		_G.DuelosU2_LoopConn:Disconnect()
@@ -669,22 +779,20 @@ function applyUltra2Graphics()
 		if cam then
 			local centerPos = cam.CFrame.Position + cam.CFrame.LookVector * 14
 			breezeAnchor.CFrame = CFrame.lookAt(centerPos, centerPos + currentWindDir)
-		end
-		if realisticLightEnabled then
-			local anchorPos = (root and (root.Position + Vector3.new(0, 6, 0)))
-				or (cam and (cam.CFrame.Position + cam.CFrame.LookVector * 8))
-			if anchorPos then indoorFillAnchor.CFrame = CFrame.new(anchorPos) end
+			local fillPos = (root and (root.Position + Vector3.new(0, 5.5, 0)))
+				or (cam.CFrame.Position + cam.CFrame.LookVector * 7)
+			indoorFillAnchor.CFrame = CFrame.new(fillPos)
 		end
 		if cam and root and dof and dof.Parent then
 			local dist = (cam.CFrame.Position - root.Position).Magnitude
-			dof.FocusDistance = math.clamp(dist + 12, 16, 130)
+			dof.FocusDistance = math.clamp(dist + 14, 18, 140)
 		end
 		local t = tick()
 		for wObj, data in pairs(WeaponPulseData) do
 			if wObj and wObj.Parent and data.light and data.light.Parent then
 				local isEquipped = wObj.Parent:IsA("Model") and Players:GetPlayerFromCharacter(wObj.Parent) ~= nil
-				local mult = isEquipped and 1.15 or 0.65
-				local pulse = 0.82 + 0.18 * math.sin(t * 2.5 + data.phase)
+				local mult = isEquipped and 1.15 or 0.75
+				local pulse = 0.88 + 0.12 * math.sin(t * 3.6 + data.phase)
 				data.light.Brightness = data.base * pulse * mult
 			end
 		end
@@ -703,7 +811,10 @@ for _, plr in ipairs(Players:GetPlayers()) do
 end
 
 function getVisualColor()
-    if visualColorMode == "Rosa" then
+    if visualColorMode == "Arcoiris" then
+        local hue = (os.clock() * 0.24) % 1
+        return Color3.fromHSV(hue, 0.90, 1)
+    elseif visualColorMode == "Rosa" then
         return Color3.fromRGB(235, 130, 175)
     elseif visualColorMode == "Rojo" then
         return Color3.fromRGB(225, 85, 85)
@@ -739,7 +850,7 @@ espFolder.Parent = screenGui
 function makeDraggable(guiObject, objectToMove, callback)
     local dragging, dragInput, dragStart, startPos, moved = false, nil, nil, nil, false
     local function isClickInput(input)
-        return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+        return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType.Touch
     end
     guiObject.InputBegan:Connect(function(input)
         if not isClickInput(input) then return end
@@ -787,10 +898,10 @@ function showBottomMessage(text)
     if not NotificationsEnabled then return end
 end
 
--- ================= BOTÓN ANALIZAR SIMPLE (10 SEGUNDOS) =================
-analysisDoneEvent = Instance.new("BindableEvent")
+-- ================= ANALIZAR (10s) -> GRÁFICO NORMAL / GRÁFICO BETA -> MENÚ (SIN BLOQUEOS) =================
 analysisFinished = false
 analyzingInProgress = false
+analysisReadyToContinue = false
 
 analysisGui = Instance.new("ScreenGui")
 analysisGui.Name = "AlexAnalysisButtonGui"
@@ -801,8 +912,8 @@ analysisGui.Parent = player:WaitForChild("PlayerGui")
 
 analyzeBtn = Instance.new("TextButton")
 analyzeBtn.Name = "AnalizarButton"
-analyzeBtn.Size = UDim2.fromOffset(130, 38)
-analyzeBtn.Position = UDim2.new(0.5, 0, 0.14, 0)
+analyzeBtn.Size = UDim2.fromOffset(140, 40)
+analyzeBtn.Position = UDim2.new(0.5, 0, 0.16, 0)
 analyzeBtn.AnchorPoint = Vector2.new(0.5, 0.5)
 analyzeBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
 analyzeBtn.BorderSizePixel = 0
@@ -814,35 +925,112 @@ analyzeBtn.Text = "Analizar"
 analyzeBtn.Parent = analysisGui
 
 analyzeBtnCorner = Instance.new("UICorner", analyzeBtn)
-analyzeBtnCorner.CornerRadius = UDim.new(0, 6)
+analyzeBtnCorner.CornerRadius = UDim.new(0, 8)
 
 analyzeBtnStroke = Instance.new("UIStroke", analyzeBtn)
-analyzeBtnStroke.Color = Color3.fromRGB(70, 70, 70)
+analyzeBtnStroke.Color = Color3.fromRGB(75, 75, 75)
 analyzeBtnStroke.Thickness = 1
 
-makeDraggable(analyzeBtn, analyzeBtn)
+choiceFrame = Instance.new("Frame")
+choiceFrame.Name = "GraphicChoiceFrame"
+choiceFrame.Size = UDim2.fromOffset(250, 96)
+choiceFrame.Position = UDim2.new(0.5, 0, 0.22, 0)
+choiceFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+choiceFrame.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+choiceFrame.BorderSizePixel = 0
+choiceFrame.Visible = false
+choiceFrame.Parent = analysisGui
+
+choiceCorner = Instance.new("UICorner", choiceFrame)
+choiceCorner.CornerRadius = UDim.new(0, 10)
+
+choiceStroke = Instance.new("UIStroke", choiceFrame)
+choiceStroke.Color = Color3.fromRGB(80, 80, 92)
+choiceStroke.Thickness = 1
+
+choiceTitle = Instance.new("TextLabel")
+choiceTitle.Size = UDim2.new(1, -16, 0, 28)
+choiceTitle.Position = UDim2.new(0, 8, 0, 6)
+choiceTitle.BackgroundTransparency = 1
+choiceTitle.Font = Enum.Font.GothamBold
+choiceTitle.TextSize = 13
+choiceTitle.TextColor3 = Color3.fromRGB(240, 240, 245)
+choiceTitle.Text = "Elige el estilo gráfico:"
+choiceTitle.Parent = choiceFrame
+
+normalBtn = Instance.new("TextButton")
+normalBtn.Size = UDim2.new(0.46, 0, 0, 38)
+normalBtn.Position = UDim2.new(0.03, 0, 1, -46)
+normalBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+normalBtn.BorderSizePixel = 0
+normalBtn.Font = Enum.Font.GothamMedium
+normalBtn.TextSize = 12
+normalBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+normalBtn.Text = "Gráfico Normal"
+normalBtn.Parent = choiceFrame
+Instance.new("UICorner", normalBtn).CornerRadius = UDim.new(0, 7)
+
+betaBtn = Instance.new("TextButton")
+betaBtn.Size = UDim2.new(0.46, 0, 0, 38)
+betaBtn.Position = UDim2.new(0.51, 0, 1, -46)
+betaBtn.BackgroundColor3 = Color3.fromRGB(95, 78, 152)
+betaBtn.BorderSizePixel = 0
+betaBtn.Font = Enum.Font.GothamBold
+betaBtn.TextSize = 12
+betaBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+betaBtn.Text = "Gráfico Beta"
+betaBtn.Parent = choiceFrame
+Instance.new("UICorner", betaBtn).CornerRadius = UDim.new(0, 7)
+
+local function finishStartupFlow(useBeta)
+	if analysisFinished then return end
+	analysisFinished = true
+	normalBtn.Active = false
+	betaBtn.Active = false
+	choiceFrame.Visible = false
+	if analysisGui and analysisGui.Parent then
+		pcall(function() analysisGui:Destroy() end)
+	end
+	if useBeta then
+		task.spawn(function()
+			pcall(applyUltra2Graphics)
+		end)
+	else
+		task.spawn(function()
+			pcall(restoreOriginalGraphics)
+		end)
+	end
+	analysisReadyToContinue = true
+end
 
 analyzeBtn.MouseButton1Click:Connect(function()
 	if analyzingInProgress or analysisFinished then return end
 	analyzingInProgress = true
 	analyzeBtn.Active = false
 
-	for rem = 10, 1, -1 do
-		analyzeBtn.Text = "Analizando " .. tostring(rem) .. "s"
-		task.wait(1)
-	end
-
-	analyzeBtn.Text = "Listo..."
-	applyUltra2Graphics()
-	task.wait(0.2)
-
-	analysisFinished = true
-	analysisGui:Destroy()
-	analysisDoneEvent:Fire()
+	task.spawn(function()
+		for rem = 10, 1, -1 do
+			if analysisFinished then return end
+			analyzeBtn.Text = "Analizando " .. tostring(rem) .. "s"
+			task.wait(1)
+		end
+		if not analysisFinished then
+			analyzeBtn.Visible = false
+			choiceFrame.Visible = true
+		end
+	end)
 end)
 
-if not analysisFinished then
-	analysisDoneEvent.Event:Wait()
+normalBtn.MouseButton1Click:Connect(function()
+	finishStartupFlow(false)
+end)
+
+betaBtn.MouseButton1Click:Connect(function()
+	finishStartupFlow(true)
+end)
+
+while not analysisReadyToContinue do
+	task.wait(0.05)
 end
 
 _load = loadstring or load
@@ -998,7 +1186,7 @@ if not okWindow or not Window then
 end
 
 MainSection = Window:Section({ Title = "Funciones Principales", Icon = "solar:star-bold", Opened = true })
-TrollSection = Window:Section({ Title = "Configs & Extra", Icon = "solar:widget-bold", Opened = true })
+TrollSection = Window:Section({ Title = "Configs", Icon = "solar:widget-bold", Opened = true })
 OwnersSection = Window:Section({ Title = "Owners", Icon = "solar:crown-bold" })
 
 Tabs = {
@@ -1012,7 +1200,6 @@ Tabs = {
     KillAll = MainSection:Tab({ Title = "Kill All", Icon = "solar:danger-triangle-bold" }),
     RachaFarm = MainSection:Tab({ Title = "Racha Farm", Icon = "solar:flame-bold" }),
     Animaciones = MainSection:Tab({ Title = "Animaciones", Icon = "solar:smile-circle-bold" }),
-    Extra = TrollSection:Tab({ Title = "Extra", Icon = "solar:magic-stick-3-bold" }),
     Guardado = TrollSection:Tab({ Title = "Guardado", Icon = "solar:diskette-bold" }),
     Owners = OwnersSection:Tab({ Title = "Owners", Icon = "solar:crown-bold" })
 }
@@ -2766,89 +2953,11 @@ player.CharacterAdded:Connect(function(char)
     speedVarTimer = 0
 end)
 
--- ================= FUNCIONES EXTRA (NOCLIP + ANTI-AFK + FOV DINÁMICO) =================
-function setNoclipState(active)
-    noclipEnabled = active
-    local char = player.Character
-    if not char then return end
-    if active then
-        for _, part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") then
-                if noclipSavedCollide[part] == nil then
-                    noclipSavedCollide[part] = part.CanCollide
-                end
-                part.CanCollide = false
-            end
-        end
-    else
-        for part, oldVal in pairs(noclipSavedCollide) do
-            if part and part.Parent then
-                pcall(function() part.CanCollide = oldVal end)
-            end
-        end
-        table.clear(noclipSavedCollide)
-    end
-end
-
-RunService.Stepped:Connect(function()
-    if not noclipEnabled or flyEnabled then return end
-    local char = player.Character
-    if not char then return end
-    for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") and part.CanCollide then
-            if noclipSavedCollide[part] == nil then
-                noclipSavedCollide[part] = true
-            end
-            part.CanCollide = false
-        end
-    end
-end)
-
-player.CharacterAdded:Connect(function()
-    table.clear(noclipSavedCollide)
-    if noclipEnabled then
-        task.wait(0.3)
-        if noclipEnabled then setNoclipState(true) end
-    end
-end)
-
-player.Idled:Connect(function()
-    if not antiAfkEnabled then return end
-    pcall(function()
-        VirtualUser:CaptureController()
-        VirtualUser:ClickButton2(Vector2.zero)
-    end)
-end)
-
-UserInputService.InputBegan:Connect(function(input, gp)
-    if gp or not dynamicFovEnabled then return end
-    if input.UserInputType == Enum.UserInputType.MouseButton2 then
-        if dynamicFovBaseSaved == nil then
-            dynamicFovBaseSaved = fovRadius
-        end
-        fovRadius = dynamicFovAimRadius
-        if UIElements.SliFOVSize then
-            pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
-        end
-    end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if not dynamicFovEnabled then return end
-    if input.UserInputType == Enum.UserInputType.MouseButton2 and dynamicFovBaseSaved ~= nil then
-        fovRadius = dynamicFovBaseSaved
-        dynamicFovBaseSaved = nil
-        if UIElements.SliFOVSize then
-            pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
-        end
-    end
-end)
-
 Tabs.Inicio:Section({ Title = "Aviso de Actualización", Icon = "solar:bell-bing-bold" })
 
 Tabs.Inicio:Paragraph({
     Title = "Actualización A L E X",
-    Desc = "• ESP filtrado por partida con estilo limpio y tonos suaves.\n• Pestaña 'Extra' con NoClip, Anti-AFK, FOV dinámico y limpieza visual.\n• Botón Analizar simple de 10 segundos antes de activar Ultra 2."
+    Desc = "• Gráfico Beta calibrado para evitar brillos quemados.\n• Solucionado el paso directo al menú al elegir Gráfico Beta.\n• Modo Arcoíris activo en ESP junto con tonos suaves."
 })
 
 Tabs.Inicio:Section({ Title = "Perfil del Jugador", Icon = "solar:user-bold" })
@@ -2944,7 +3053,7 @@ Tabs.Grafico:Button({
 
 Tabs.Grafico:Button({
     Title = "Activar Gráficos Ultra",
-    Desc = "Vuelve a aplicar los gráficos Ultra 2 con brisa y reflejos.",
+    Desc = "Aplica el Gráfico Beta con atmósfera, materiales y efectos en armas.",
     Icon = "solar:sun-bold",
     Variant = "Primary",
     Callback = function()
@@ -3660,7 +3769,7 @@ Tabs.RachaFarm:Dropdown({
     end
 })
 
--- ================= ESP MEJORADO (MISMA PARTIDA + ESTILO LIMPIO) =================
+-- ================= ESP MEJORADO (MISMA PARTIDA + ARCOÍRIS + ESTILO LIMPIO) =================
 Tabs.Vis:Section({ Title = "Configuración de ESP", Icon = "solar:eye-bold" })
 
 UIElements.TogEsp = Tabs.Vis:Toggle({
@@ -3695,8 +3804,8 @@ UIElements.TogVisFOV = Tabs.Vis:Toggle({
 
 UIElements.DropVisualColor = Tabs.Vis:Dropdown({
     Title = "Tono (Líneas, Cajas y FOV)",
-    Desc = "Tonos suaves para no saturar la pantalla.",
-    Values = { "Suave", "Rosa", "Rojo" },
+    Desc = "Tonos suaves o Arcoíris para no saturar la pantalla.",
+    Values = { "Suave", "Rosa", "Rojo", "Arcoiris" },
     Value = "Suave",
     Callback = function(mode)
         visualColorMode = mode
@@ -3891,7 +4000,7 @@ function destroyPlayerVisuals(p)
 end
 
 task.spawn(function()
-    while task.wait(0.2) do
+    while task.wait(0.15) do
         local col = getVisualColor()
         if espEnabled and IsInMatchStrict() then
             local myChar = player.Character
@@ -3913,7 +4022,7 @@ task.spawn(function()
                                 highlight.Name = p.Name .. "_Glow"
                                 highlight.FillColor = col
                                 highlight.FillTransparency = 0.92
-                                highlight.OutlineTransparency = 0.25
+                                highlight.OutlineTransparency = 0.22
                                 highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
                                 highlight.Adornee = char
                                 highlight.Parent = espFolder
@@ -3923,10 +4032,8 @@ task.spawn(function()
                             if espObj.Highlight.Enabled ~= espSettings.Glow then
                                 espObj.Highlight.Enabled = espSettings.Glow
                             end
-                            if espObj.Highlight.OutlineColor ~= col then
-                                espObj.Highlight.OutlineColor = col
-                                espObj.Highlight.FillColor = col
-                            end
+                            espObj.Highlight.OutlineColor = col
+                            espObj.Highlight.FillColor = col
                         else
                             cleanESP(p)
                         end
@@ -4299,78 +4406,6 @@ Tabs.Animaciones:Button({
     end
 })
 
--- ================= PESTAÑA EXTRA =================
-Tabs.Extra:Section({ Title = "Utilidades de Juego", Icon = "solar:magic-stick-3-bold" })
-
-UIElements.TogNoclip = Tabs.Extra:Toggle({
-    Title = "NoClip",
-    Desc = "Atraviesa partes sólidas mientras está activo y restaura colisiones al apagar.",
-    Value = false,
-    Callback = function(v)
-        setNoclipState(v)
-        notify("A L E X", v and "NoClip activado." or "NoClip desactivado.")
-    end
-})
-
-UIElements.TogAntiAfk = Tabs.Extra:Toggle({
-    Title = "Anti-AFK",
-    Desc = "Evita desconexiones por inactividad en partidas o lobbies.",
-    Value = false,
-    Callback = function(v)
-        antiAfkEnabled = v
-        notify("A L E X", v and "Anti-AFK activado." or "Anti-AFK desactivado.")
-    end
-})
-
-Tabs.Extra:Space()
-Tabs.Extra:Divider()
-Tabs.Extra:Space()
-Tabs.Extra:Section({ Title = "FOV Dinámico", Icon = "solar:radar-bold" })
-
-UIElements.TogDynamicFov = Tabs.Extra:Toggle({
-    Title = "Reducir FOV al apuntar",
-    Desc = "Cierra el círculo FOV al mantener clic derecho y recupera el tamaño anterior al soltar.",
-    Value = false,
-    Callback = function(v)
-        dynamicFovEnabled = v
-        if not v and dynamicFovBaseSaved ~= nil then
-            fovRadius = dynamicFovBaseSaved
-            dynamicFovBaseSaved = nil
-            if UIElements.SliFOVSize then
-                pcall(function() UIElements.SliFOVSize:Set(fovRadius) end)
-            end
-        end
-    end
-})
-
-Tabs.Extra:Slider({
-    Title = "FOV al apuntar",
-    Desc = "Radio aplicado mientras mantienes apuntado.",
-    Step = 1,
-    Value = { Min = 20, Max = 300, Default = 75 },
-    Callback = function(v)
-        dynamicFovAimRadius = v
-    end
-})
-
-Tabs.Extra:Space()
-Tabs.Extra:Divider()
-Tabs.Extra:Space()
-Tabs.Extra:Section({ Title = "Limpieza Rápida", Icon = "solar:broom-bold" })
-
-Tabs.Extra:Button({
-    Title = "Limpiar Visuales de Jugadores",
-    Desc = "Oculta y limpia líneas, cajas y resplandores activos de ESP.",
-    Icon = "solar:eye-closed-bold",
-    Callback = function()
-        for _, p in ipairs(Players:GetPlayers()) do
-            cleanESP(p)
-            hidePlayerVisuals(p)
-        end
-        notify("A L E X", "Visuales de ESP limpiados.")
-    end
-})
-
 Tabs.Owners:Section({ Title = "CREADOR OFICIAL", Icon = "solar:crown-bold" })
 
 ownersPara = Tabs.Owners:Paragraph({
@@ -4498,10 +4533,7 @@ Tabs.Guardado:Button({
                 ["Speed Variacion"] = speedVariacion,
                 ["KillAll Instant"] = KILLALL_INSTANT_MODE,
                 ["KillAll Solo Cuchillo"] = KILLALL_REQUIRE_KNIFE,
-                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY,
-                ["NoClip"] = noclipEnabled,
-                ["Anti-AFK"] = antiAfkEnabled,
-                ["FOV Dinamico"] = dynamicFovEnabled
+                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY
             },
             Sliders = {
                 ["Tamaño del FOV"] = fovRadius,
@@ -4511,8 +4543,7 @@ Tabs.Guardado:Button({
                 ["Velocidad Speed"] = speedValue,
                 ["KillAll Distancia Max"] = KILLALL_MAX_TARGET_DISTANCE,
                 ["KillAll Swing"] = KILLALL_SWING_INTERVAL,
-                ["KillAll Recorrido"] = KILLALL_MOVE_SPEED,
-                ["FOV al apuntar"] = dynamicFovAimRadius
+                ["KillAll Recorrido"] = KILLALL_MOVE_SPEED
             },
             Colors = {
                 ["Color de Hitbox"] = {R = hitboxColor.R, G = hitboxColor.G, B = hitboxColor.B},
@@ -4590,18 +4621,6 @@ Tabs.Guardado:Button({
                         if not speedEnabled then speedRestaurar() end
                     end
                     if decoded.Toggles["Speed Variacion"] ~= nil then speedVariacion = decoded.Toggles["Speed Variacion"] end
-                    if decoded.Toggles["NoClip"] ~= nil then
-                        setNoclipState(decoded.Toggles["NoClip"])
-                        secureLoadToggle(UIElements.TogNoclip, decoded.Toggles["NoClip"])
-                    end
-                    if decoded.Toggles["Anti-AFK"] ~= nil then
-                        antiAfkEnabled = decoded.Toggles["Anti-AFK"]
-                        secureLoadToggle(UIElements.TogAntiAfk, antiAfkEnabled)
-                    end
-                    if decoded.Toggles["FOV Dinamico"] ~= nil then
-                        dynamicFovEnabled = decoded.Toggles["FOV Dinamico"]
-                        secureLoadToggle(UIElements.TogDynamicFov, dynamicFovEnabled)
-                    end
                 end
                 if decoded.Sliders then
                     if decoded.Sliders["Tamaño del FOV"] ~= nil then fovRadius = decoded.Sliders["Tamaño del FOV"] secureLoadToggle(UIElements.SliFOVSize, fovRadius) end
@@ -4612,7 +4631,6 @@ Tabs.Guardado:Button({
                     if decoded.Sliders["KillAll Distancia Max"] ~= nil then KILLALL_MAX_TARGET_DISTANCE = decoded.Sliders["KillAll Distancia Max"] end
                     if decoded.Sliders["KillAll Swing"] ~= nil then KILLALL_SWING_INTERVAL = decoded.Sliders["KillAll Swing"] end
                     if decoded.Sliders["KillAll Recorrido"] ~= nil then KILLALL_MOVE_SPEED = decoded.Sliders["KillAll Recorrido"] end
-                    if decoded.Sliders["FOV al apuntar"] ~= nil then dynamicFovAimRadius = decoded.Sliders["FOV al apuntar"] end
                 end
                 if decoded.Colors then
                     if decoded.Colors["Color de Hitbox"] then
