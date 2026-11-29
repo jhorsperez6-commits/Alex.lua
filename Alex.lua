@@ -1,4 +1,4 @@
- -- ===== KEVEN HUB =====
+-- ===== A L E X =====
 Players = game:GetService("Players")
 RunService = game:GetService("RunService")
 UserInputService = game:GetService("UserInputService")
@@ -9,6 +9,8 @@ HttpService = game:GetService("HttpService")
 workspace = game:GetService("Workspace")
 TeleportService = game:GetService("TeleportService")
 SoundService = game:GetService("SoundService")
+Lighting = game:GetService("Lighting")
+MaterialService = game:GetService("MaterialService")
 
 player = Players.LocalPlayer
 while not player do task.wait() player = Players.LocalPlayer end
@@ -26,7 +28,10 @@ silentAimFovEnabled = false
 silentAimTargetPart = "Cabeza"
 teamCheckEnabled = true
 espEnabled = false
-espColor = Color3.fromRGB(255, 255, 255)
+espLinesEnabled = false
+espBoxesEnabled = false
+visualColorMode = "Arcoíris"
+visualCurrentColor = Color3.fromRGB(255, 0, 120)
 espSettings = { Glow = true }
 KillAllEnabled = false
 hitboxEnabled = false
@@ -43,13 +48,6 @@ speedValue = 26
 speedVariacion = true
 speedVarActual = 0
 speedVarTimer = 0
-underEnabled = false
-underDepth = 45
-underSpeed = 40
-underFloorY = nil
-underConn = nil
-underInputUp = false
-underInputDown = false
 
 animacionActualActiva = nil
 misAnimacionesOriginales = nil
@@ -58,26 +56,665 @@ NotificationsEnabled = false
 
 Keybinds = { ToggleUI = "RightControl", ToggleKillAll = "K", ToggleFly = "F" }
 
+-- ================= SISTEMA DE GRÁFICOS ULTRA 2 =================
+GRAPHIC_KEY = "alexander50"
+graficoKeyUnlocked = false
+ultra2Enabled = false
+realisticLightEnabled = false
+currentWindSpeed = 21
+currentWindDir = Vector3.new(0.84, 0.17, -0.51).Unit
+
+if _G.DuelosU2_MapConn then
+	_G.DuelosU2_MapConn:Disconnect()
+	_G.DuelosU2_MapConn = nil
+end
+if _G.DuelosU2_LoopConn then
+	_G.DuelosU2_LoopConn:Disconnect()
+	_G.DuelosU2_LoopConn = nil
+end
+for _, child in ipairs(workspace:GetChildren()) do
+	if string.find(child.Name, "DuelosU2_") then
+		child:Destroy()
+	end
+end
+
+OriginalLighting = {
+	Brightness = Lighting.Brightness,
+	ClockTime = Lighting.ClockTime,
+	GeographicLatitude = Lighting.GeographicLatitude,
+	ExposureCompensation = Lighting.ExposureCompensation,
+	ShadowSoftness = Lighting.ShadowSoftness,
+	Ambient = Lighting.Ambient,
+	OutdoorAmbient = Lighting.OutdoorAmbient,
+	ColorShift_Top = Lighting.ColorShift_Top,
+	ColorShift_Bottom = Lighting.ColorShift_Bottom,
+	EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+	EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+	GlobalShadows = Lighting.GlobalShadows,
+}
+
+DisabledEffects = {}
+HiddenAtmospheres = {}
+CharacterConnections = {}
+ToolConnections = {}
+ModifiedParts = {}
+WeaponLights = {}
+WeaponPulseData = {}
+
+GRAPHIC_CONFIG = {
+	clockTime = 16.45,
+	latitude = 24,
+	brightness = 2.55,
+	exposure = 0.04,
+	softness = 0.17,
+	ambient = Color3.fromRGB(62, 60, 76),
+	outdoorAmbient = Color3.fromRGB(112, 104, 118),
+	shiftTop = Color3.fromRGB(252, 206, 162),
+	shiftBottom = Color3.fromRGB(52, 56, 82),
+	ccBrightness = 0.005,
+	ccContrast = 0.25,
+	ccSaturation = 0.15,
+	ccTint = Color3.fromRGB(252, 244, 236),
+	bloomIntensity = 0.20,
+	bloomSize = 24,
+	bloomThreshold = 1.12,
+	sunIntensity = 0.16,
+	sunSpread = 0.90,
+	atmDensity = 0.21,
+	atmOffset = 0.17,
+	atmColor = Color3.fromRGB(212, 182, 178),
+	atmDecay = Color3.fromRGB(76, 68, 100),
+	atmGlare = 0.24,
+	atmHaze = 0.92,
+	dofFar = 0.09,
+	dofNear = 0.012,
+	dofFocus = 38,
+	dofRadius = 46,
+	cloudCover = 0.60,
+	cloudDensity = 0.76,
+	cloudColor = Color3.fromRGB(244, 214, 194),
+	waterColor = Color3.fromRGB(26, 44, 68),
+	charMetalRef = 0.42,
+	charFabricRef = 0.06,
+	charSkinPlasticRef = 0.07,
+	charGlassRef = 0.28,
+	weaponMetalRef = 0.48,
+	weaponGlassRef = 0.36,
+	weaponSurfaceRef = 0.16,
+	weaponLightBrightness = 0.95,
+	weaponLightRange = 8.0,
+	mapMetalRef = 0.40,
+	mapGlassRef = 0.32,
+	mapSurfaceRef = 0.10,
+	indoorAmbient = Color3.fromRGB(118, 112, 124),
+	indoorOutdoorAmbient = Color3.fromRGB(148, 138, 148),
+	indoorBrightness = 2.85,
+	indoorExposure = 0.11,
+	windSpeed = 21,
+	windDir = Vector3.new(0.84, 0.17, -0.51).Unit,
+	breezeRate = 28,
+	breezeColor = Color3.fromRGB(246, 226, 208),
+}
+
+breezeAnchor = Instance.new("Part")
+breezeAnchor.Name = "DuelosU2_BreezeAnchor"
+breezeAnchor.Anchored = true
+breezeAnchor.CanCollide = false
+breezeAnchor.CanQuery = false
+breezeAnchor.CanTouch = false
+breezeAnchor.Transparency = 1
+breezeAnchor.Size = Vector3.new(1, 1, 1)
+breezeAnchor.Parent = workspace
+
+breezeEmitter = Instance.new("ParticleEmitter")
+breezeEmitter.Name = "DuelosU2_BreezeEmitter"
+breezeEmitter.Enabled = false
+breezeEmitter.LightEmission = 0.20
+breezeEmitter.LightInfluence = 0.80
+breezeEmitter.Lifetime = NumberRange.new(2.2, 3.8)
+breezeEmitter.Rate = 0
+breezeEmitter.Rotation = NumberRange.new(0, 360)
+breezeEmitter.RotSpeed = NumberRange.new(-42, 42)
+breezeEmitter.Speed = NumberRange.new(12, 22)
+breezeEmitter.SpreadAngle = Vector2.new(28, 14)
+breezeEmitter.Size = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.04),
+	NumberSequenceKeypoint.new(0.5, 0.08),
+	NumberSequenceKeypoint.new(1, 0.02),
+})
+breezeEmitter.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.2, 0.72),
+	NumberSequenceKeypoint.new(0.8, 0.74),
+	NumberSequenceKeypoint.new(1, 1),
+})
+breezeEmitter.Parent = breezeAnchor
+
+indoorFillAnchor = Instance.new("Part")
+indoorFillAnchor.Name = "DuelosU2_IndoorFillAnchor"
+indoorFillAnchor.Anchored = true
+indoorFillAnchor.CanCollide = false
+indoorFillAnchor.CanQuery = false
+indoorFillAnchor.CanTouch = false
+indoorFillAnchor.Transparency = 1
+indoorFillAnchor.Size = Vector3.new(1, 1, 1)
+indoorFillAnchor.Parent = workspace
+
+indoorFillLight = Instance.new("PointLight")
+indoorFillLight.Name = "DuelosU2_IndoorFillLight"
+indoorFillLight.Enabled = false
+indoorFillLight.Shadows = false
+indoorFillLight.Color = Color3.fromRGB(255, 238, 218)
+indoorFillLight.Brightness = 1.55
+indoorFillLight.Range = 36
+indoorFillLight.Parent = indoorFillAnchor
+
+function configureBreeze(active)
+	if not active then
+		breezeEmitter.Enabled = false
+		breezeEmitter.Rate = 0
+		return
+	end
+	currentWindSpeed = GRAPHIC_CONFIG.windSpeed
+	currentWindDir = GRAPHIC_CONFIG.windDir
+	breezeEmitter.Color = ColorSequence.new(GRAPHIC_CONFIG.breezeColor)
+	breezeEmitter.Speed = NumberRange.new(currentWindSpeed * 0.65, currentWindSpeed * 1.15)
+	breezeEmitter.Rate = GRAPHIC_CONFIG.breezeRate
+	breezeEmitter.Enabled = true
+end
+
+function configureEngine()
+	pcall(function() Lighting.Technology = Enum.Technology.Future end)
+	pcall(function() Lighting.LightingStyle = Enum.LightingStyle.Realistic end)
+	pcall(function() MaterialService.Use2022Materials = true end)
+end
+
+function isNeutralColor(c)
+	local _, s, v = c:ToHSV()
+	return s < 0.14 or (v > 0.92 and s < 0.18) or v < 0.08
+end
+
+function detectTrueWeaponColor(container)
+	if not container then return Color3.fromRGB(224, 198, 255) end
+	for _, d in ipairs(container:GetDescendants()) do
+		if d:IsA("Light") and d.Name ~= "DuelosU2_WeaponLight" then
+			if not isNeutralColor(d.Color) then return d.Color end
+		end
+	end
+	for _, d in ipairs(container:GetDescendants()) do
+		if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
+			local c = d.Color.Keypoints[1] and d.Color.Keypoints[1].Value
+			if c and not isNeutralColor(c) then
+				local h, s, v = c:ToHSV()
+				return Color3.fromHSV(h, math.clamp(s, 0.28, 0.95), math.clamp(v, 0.48, 1.0))
+			end
+		end
+	end
+	local bestColor = nil
+	local bestScore = -1
+	for _, d in ipairs(container:GetDescendants()) do
+		if d:IsA("BasePart") and d.Transparency < 0.95 then
+			local c = d.Color
+			local _, s, v = c:ToHSV()
+			if s >= 0.14 and v >= 0.10 then
+				local neonBonus = (d.Material == Enum.Material.Neon) and 0.55 or 0
+				local meshBonus = (d:IsA("MeshPart") or d:FindFirstChildOfClass("SpecialMesh")) and 0.18 or 0
+				local score = (s * 1.40) + (v * 0.25) + neonBonus + meshBonus
+				if score > bestScore then
+					bestScore = score
+					bestColor = c
+				end
+			end
+		end
+	end
+	if bestColor then
+		local h, s, v = bestColor:ToHSV()
+		return Color3.fromHSV(h, math.clamp(s * 0.95, 0.28, 0.95), math.clamp(v * 0.98, 0.48, 1.0))
+	end
+	return Color3.fromRGB(232, 212, 194)
+end
+
+function isWeaponLikeName(name)
+	local lower = string.lower(name or "")
+	local keys = {
+		"gun", "pistol", "revolver", "rifle", "shotgun", "sniper", "smg",
+		"sword", "blade", "knife", "dagger", "axe", "hammer", "bow", "wand",
+		"weapon", "weap", "duel", "sheriff", "deagle", "ak", "m4", "galaxy", "void"
+	}
+	for _, k in ipairs(keys) do
+		if string.find(lower, k, 1, true) then return true end
+	end
+	return false
+end
+
+function applyWeaponLife(weaponObj)
+	if not weaponObj or not ultra2Enabled then return end
+	if not (weaponObj:IsA("Tool") or weaponObj:IsA("Model")) then return end
+	local trueCol = detectTrueWeaponColor(weaponObj)
+	local anchor = weaponObj:FindFirstChild("Handle") or (weaponObj:IsA("Model") and weaponObj.PrimaryPart)
+	if not anchor then
+		for _, d in ipairs(weaponObj:GetDescendants()) do
+			if d:IsA("BasePart") and d.Transparency < 0.95 then
+				anchor = d
+				break
+			end
+		end
+	end
+	for _, desc in ipairs(weaponObj:GetDescendants()) do
+		if desc:IsA("BasePart") and desc.Transparency < 0.98 then
+			if not ModifiedParts[desc] then
+				ModifiedParts[desc] = { CastShadow = desc.CastShadow, Reflectance = desc.Reflectance }
+			end
+			desc.CastShadow = true
+			local mat = desc.Material
+			if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
+				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponMetalRef)
+			elseif mat == Enum.Material.Glass then
+				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponGlassRef)
+			elseif mat == Enum.Material.Neon then
+				desc.Reflectance = math.max(desc.Reflectance, 0.16)
+			else
+				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponSurfaceRef)
+			end
+		end
+	end
+	if anchor then
+		local light = WeaponLights[weaponObj]
+		if not light or not light.Parent then
+			light = anchor:FindFirstChild("DuelosU2_WeaponLight")
+		end
+		if not light then
+			light = Instance.new("PointLight")
+			light.Name = "DuelosU2_WeaponLight"
+			light.Shadows = false
+			light.Parent = anchor
+		end
+		light.Color = trueCol
+		light.Brightness = GRAPHIC_CONFIG.weaponLightBrightness
+		light.Range = GRAPHIC_CONFIG.weaponLightRange
+		WeaponLights[weaponObj] = light
+		WeaponPulseData[weaponObj] = {
+			light = light,
+			base = GRAPHIC_CONFIG.weaponLightBrightness,
+			phase = (tick() % 6.28),
+		}
+	end
+	if not ToolConnections[weaponObj] then
+		ToolConnections[weaponObj] = weaponObj.DescendantAdded:Connect(function(desc)
+			if ultra2Enabled and (desc:IsA("BasePart") or desc:IsA("MeshPart") or desc:IsA("SpecialMesh")) then
+				applyWeaponLife(weaponObj)
+			end
+		end)
+	end
+end
+
+function tunePart(part, category)
+	if not part or not part:IsA("BasePart") then return end
+	if part == breezeAnchor or part == indoorFillAnchor or part.Transparency >= 0.98 then return end
+	if not ModifiedParts[part] then
+		ModifiedParts[part] = { CastShadow = part.CastShadow, Reflectance = part.Reflectance }
+	end
+	part.CastShadow = true
+	local mat = part.Material
+	if category == "character" then
+		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charMetalRef)
+		elseif mat == Enum.Material.Glass then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charGlassRef)
+		elseif mat == Enum.Material.Fabric or mat == Enum.Material.Leather then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charFabricRef)
+		else
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charSkinPlasticRef)
+		end
+	elseif category == "weapon" then
+		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponMetalRef)
+		elseif mat == Enum.Material.Glass then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponGlassRef)
+		elseif mat ~= Enum.Material.Neon then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponSurfaceRef)
+		end
+	else
+		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapMetalRef)
+		elseif mat == Enum.Material.Glass then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapGlassRef)
+		elseif mat == Enum.Material.Wood or mat == Enum.Material.WoodPlanks or mat == Enum.Material.Cobblestone or mat == Enum.Material.Brick or mat == Enum.Material.Slate or mat == Enum.Material.Concrete or mat == Enum.Material.Sandstone or mat == Enum.Material.Rock or mat == Enum.Material.Marble or mat == Enum.Material.Granite then
+			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapSurfaceRef)
+		end
+	end
+end
+
+function tuneCharacter(character)
+	if not character or not ultra2Enabled then return end
+	for _, desc in ipairs(character:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			tunePart(desc, "character")
+		elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
+			applyWeaponLife(desc)
+		end
+	end
+	character.DescendantAdded:Connect(function(desc)
+		if not ultra2Enabled then return end
+		if desc:IsA("BasePart") then
+			tunePart(desc, "character")
+		elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
+			applyWeaponLife(desc)
+		end
+	end)
+end
+
+function scanPlayerTools(plr)
+	if not plr or not ultra2Enabled then return end
+	local backpack = plr:FindFirstChild("Backpack")
+	if backpack then
+		for _, item in ipairs(backpack:GetChildren()) do
+			if item:IsA("Tool") then applyWeaponLife(item) end
+		end
+	end
+	if plr.Character then
+		for _, item in ipairs(plr.Character:GetChildren()) do
+			if item:IsA("Tool") or (item:IsA("Model") and isWeaponLikeName(item.Name)) then
+				applyWeaponLife(item)
+			end
+		end
+	end
+end
+
+function tuneEverything()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") then
+			local model = obj:FindFirstAncestorOfClass("Model")
+			local isChar = model and Players:GetPlayerFromCharacter(model) ~= nil
+			local isTool = obj:FindFirstAncestorOfClass("Tool") ~= nil
+			if not isChar then tunePart(obj, isTool and "weapon" or "map") end
+		elseif obj:IsA("Tool") or (obj:IsA("Model") and isWeaponLikeName(obj.Name)) then
+			applyWeaponLife(obj)
+		end
+	end
+	local cam = workspace.CurrentCamera
+	if cam then
+		for _, desc in ipairs(cam:GetDescendants()) do
+			if desc:IsA("Model") and isWeaponLikeName(desc.Name) then applyWeaponLife(desc) end
+		end
+	end
+	if not _G.DuelosU2_MapConn then
+		_G.DuelosU2_MapConn = workspace.DescendantAdded:Connect(function(desc)
+			if not ultra2Enabled then return end
+			if desc:IsA("BasePart") then
+				local model = desc:FindFirstAncestorOfClass("Model")
+				local isChar = model and Players:GetPlayerFromCharacter(model) ~= nil
+				local isTool = desc:FindFirstAncestorOfClass("Tool") ~= nil
+				if not isChar then tunePart(desc, isTool and "weapon" or "map") end
+			elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
+				applyWeaponLife(desc)
+			end
+		end)
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.Character then tuneCharacter(plr.Character) end
+		scanPlayerTools(plr)
+	end
+end
+
+function restoreAllParts()
+	for part, oldData in pairs(ModifiedParts) do
+		if part and part.Parent then
+			pcall(function()
+				part.CastShadow = oldData.CastShadow
+				part.Reflectance = oldData.Reflectance
+			end)
+		end
+	end
+	table.clear(ModifiedParts)
+	for _, wLight in pairs(WeaponLights) do
+		if wLight and wLight.Parent then wLight:Destroy() end
+	end
+	table.clear(WeaponLights)
+	table.clear(WeaponPulseData)
+	for _, conn in pairs(ToolConnections) do
+		if conn then conn:Disconnect() end
+	end
+	table.clear(ToolConnections)
+	if _G.DuelosU2_MapConn then
+		_G.DuelosU2_MapConn:Disconnect()
+		_G.DuelosU2_MapConn = nil
+	end
+end
+
+function hookPlayerGraphic(plr)
+	if CharacterConnections[plr] then
+		CharacterConnections[plr]:Disconnect()
+		CharacterConnections[plr] = nil
+	end
+	if ultra2Enabled then
+		if plr.Character then tuneCharacter(plr.Character) end
+		scanPlayerTools(plr)
+	end
+	CharacterConnections[plr] = plr.CharacterAdded:Connect(function(char)
+		task.wait(0.15)
+		if ultra2Enabled then
+			tuneCharacter(char)
+			scanPlayerTools(plr)
+		end
+	end)
+end
+
+function syncIndoorRealisticLight()
+	if not ultra2Enabled then
+		indoorFillLight.Enabled = false
+		return
+	end
+	if realisticLightEnabled then
+		Lighting.Ambient = GRAPHIC_CONFIG.indoorAmbient
+		Lighting.OutdoorAmbient = GRAPHIC_CONFIG.indoorOutdoorAmbient
+		Lighting.Brightness = GRAPHIC_CONFIG.indoorBrightness
+		Lighting.ExposureCompensation = GRAPHIC_CONFIG.indoorExposure
+		indoorFillLight.Enabled = true
+	else
+		Lighting.Ambient = GRAPHIC_CONFIG.ambient
+		Lighting.OutdoorAmbient = GRAPHIC_CONFIG.outdoorAmbient
+		Lighting.Brightness = GRAPHIC_CONFIG.brightness
+		Lighting.ExposureCompensation = GRAPHIC_CONFIG.exposure
+		indoorFillLight.Enabled = false
+	end
+end
+
+function restoreOriginalGraphics()
+	ultra2Enabled = false
+	realisticLightEnabled = false
+	configureBreeze(false)
+	indoorFillLight.Enabled = false
+	for _, child in ipairs(Lighting:GetChildren()) do
+		if string.find(child.Name, "DuelosU2_") then child:Destroy() end
+	end
+	for _, eff in ipairs(DisabledEffects) do
+		if eff and eff.Parent then eff.Enabled = true end
+	end
+	table.clear(DisabledEffects)
+	for atm, density in pairs(HiddenAtmospheres) do
+		if atm and atm.Parent then atm.Density = density end
+	end
+	table.clear(HiddenAtmospheres)
+	for prop, val in pairs(OriginalLighting) do
+		pcall(function() Lighting[prop] = val end)
+	end
+	local terrain = workspace:FindFirstChildOfClass("Terrain")
+	if terrain then
+		local clouds = terrain:FindFirstChild("DuelosU2_Clouds")
+		if clouds then clouds:Destroy() end
+	end
+	restoreAllParts()
+end
+
+function applyUltra2Graphics()
+	ultra2Enabled = true
+	local p = GRAPHIC_CONFIG
+	configureEngine()
+	for _, child in ipairs(Lighting:GetChildren()) do
+		if not string.find(child.Name, "DuelosU2_") then
+			if child:IsA("PostEffect") and child.Enabled then
+				child.Enabled = false
+				table.insert(DisabledEffects, child)
+			elseif child:IsA("Atmosphere") and HiddenAtmospheres[child] == nil then
+				HiddenAtmospheres[child] = child.Density
+				child.Density = 0
+			end
+		end
+	end
+	for _, child in ipairs(Lighting:GetChildren()) do
+		if string.find(child.Name, "DuelosU2_") then child:Destroy() end
+	end
+	Lighting.GlobalShadows = true
+	Lighting.Brightness = p.brightness
+	Lighting.ClockTime = p.clockTime
+	Lighting.GeographicLatitude = p.latitude
+	Lighting.ExposureCompensation = p.exposure
+	Lighting.ShadowSoftness = p.softness
+	Lighting.Ambient = p.ambient
+	Lighting.OutdoorAmbient = p.outdoorAmbient
+	Lighting.ColorShift_Top = p.shiftTop
+	Lighting.ColorShift_Bottom = p.shiftBottom
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
+
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "DuelosU2_Color"
+	cc.Brightness = p.ccBrightness
+	cc.Contrast = p.ccContrast
+	cc.Saturation = p.ccSaturation
+	cc.TintColor = p.ccTint
+	cc.Parent = Lighting
+
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "DuelosU2_Bloom"
+	bloom.Intensity = p.bloomIntensity
+	bloom.Size = p.bloomSize
+	bloom.Threshold = p.bloomThreshold
+	bloom.Parent = Lighting
+
+	local sun = Instance.new("SunRaysEffect")
+	sun.Name = "DuelosU2_Sun"
+	sun.Intensity = p.sunIntensity
+	sun.Spread = p.sunSpread
+	sun.Parent = Lighting
+
+	local atm = Instance.new("Atmosphere")
+	atm.Name = "DuelosU2_Atmosphere"
+	atm.Density = p.atmDensity
+	atm.Offset = p.atmOffset
+	atm.Color = p.atmColor
+	atm.Decay = p.atmDecay
+	atm.Glare = p.atmGlare
+	atm.Haze = p.atmHaze
+	atm.Parent = Lighting
+
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.Name = "DuelosU2_DoF"
+	dof.FarIntensity = p.dofFar
+	dof.NearIntensity = p.dofNear
+	dof.FocusDistance = p.dofFocus
+	dof.InFocusRadius = p.dofRadius
+	dof.Parent = Lighting
+
+	local terrain = workspace:FindFirstChildOfClass("Terrain")
+	if terrain then
+		terrain.WaterReflectance = 1
+		terrain.WaterTransparency = 0.85
+		terrain.WaterWaveSize = 0.18
+		terrain.WaterWaveSpeed = 10
+		terrain.WaterColor = p.waterColor
+		local oldClouds = terrain:FindFirstChild("DuelosU2_Clouds")
+		if oldClouds then oldClouds:Destroy() end
+		local clouds = Instance.new("Clouds")
+		clouds.Name = "DuelosU2_Clouds"
+		clouds.Cover = p.cloudCover
+		clouds.Density = p.cloudDensity
+		clouds.Color = p.cloudColor
+		clouds.Parent = terrain
+	end
+
+	syncIndoorRealisticLight()
+	configureBreeze(true)
+	tuneEverything()
+
+	if _G.DuelosU2_LoopConn then
+		_G.DuelosU2_LoopConn:Disconnect()
+		_G.DuelosU2_LoopConn = nil
+	end
+
+	_G.DuelosU2_LoopConn = RunService.RenderStepped:Connect(function()
+		if not ultra2Enabled then return end
+		local cam = workspace.CurrentCamera
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if cam then
+			local centerPos = cam.CFrame.Position + cam.CFrame.LookVector * 14
+			breezeAnchor.CFrame = CFrame.lookAt(centerPos, centerPos + currentWindDir)
+		end
+		if realisticLightEnabled then
+			local anchorPos = (root and (root.Position + Vector3.new(0, 6, 0)))
+				or (cam and (cam.CFrame.Position + cam.CFrame.LookVector * 8))
+			if anchorPos then indoorFillAnchor.CFrame = CFrame.new(anchorPos) end
+		end
+		if cam and root and dof and dof.Parent then
+			local dist = (cam.CFrame.Position - root.Position).Magnitude
+			dof.FocusDistance = math.clamp(dist + 12, 16, 130)
+		end
+		local t = tick()
+		for wObj, data in pairs(WeaponPulseData) do
+			if wObj and wObj.Parent and data.light and data.light.Parent then
+				local isEquipped = wObj.Parent:IsA("Model") and Players:GetPlayerFromCharacter(wObj.Parent) ~= nil
+				local mult = isEquipped and 1.15 or 0.65
+				local pulse = 0.82 + 0.18 * math.sin(t * 2.5 + data.phase)
+				data.light.Brightness = data.base * pulse * mult
+			end
+		end
+	end)
+end
+
+Players.PlayerAdded:Connect(hookPlayerGraphic)
+Players.PlayerRemoving:Connect(function(plr)
+	if CharacterConnections[plr] then
+		CharacterConnections[plr]:Disconnect()
+		CharacterConnections[plr] = nil
+	end
+end)
+for _, plr in ipairs(Players:GetPlayers()) do
+	hookPlayerGraphic(plr)
+end
+
+function getVisualColor()
+    if visualColorMode == "Arcoíris" then
+        local hue = (os.clock() * 0.25) % 1
+        return Color3.fromHSV(hue, 1, 1)
+    elseif visualColorMode == "Rosa" then
+        return Color3.fromRGB(255, 105, 180)
+    else
+        return Color3.fromRGB(255, 35, 35)
+    end
+end
+
 function notify(title, text)
     warn("[" .. tostring(title) .. "] " .. tostring(text))
     pcall(function()
         game:GetService("StarterGui"):SetCore("SendNotification", {
             Title = tostring(title),
             Text = tostring(text),
-            Duration = 8
+            Duration = 6
         })
     end)
 end
 
 screenGui = Instance.new("ScreenGui")
-screenGui.Name = "NexvyrHub_Overlays"
+screenGui.Name = "AlexHub_Overlays"
 screenGui.ResetOnSpawn = false
 screenGui.IgnoreGuiInset = true
 screenGui.DisplayOrder = 999
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
 espFolder = Instance.new("Folder")
-espFolder.Name = "NexvyrESPFolder"
+espFolder.Name = "AlexESPFolder"
 espFolder.Parent = screenGui
 
 function makeDraggable(guiObject, objectToMove, callback)
@@ -114,7 +751,7 @@ function makeDraggable(guiObject, objectToMove, callback)
 end
 
 NotifContainer = Instance.new("Frame")
-NotifContainer.Name = "NexvyrMinimalNotifs"
+NotifContainer.Name = "AlexMinimalNotifs"
 NotifContainer.Size = UDim2.new(0, 300, 0.5, 0)
 NotifContainer.AnchorPoint = Vector2.new(1, 1)
 NotifContainer.Position = UDim2.new(1, -20, 1, -20)
@@ -131,13 +768,71 @@ function showBottomMessage(text)
     if not NotificationsEnabled then return end
 end
 
+-- ================= BOTÓN ANALIZAR SIMPLE (10 SEGUNDOS) =================
+analysisDoneEvent = Instance.new("BindableEvent")
+analysisFinished = false
+analyzingInProgress = false
+
+analysisGui = Instance.new("ScreenGui")
+analysisGui.Name = "AlexAnalysisButtonGui"
+analysisGui.ResetOnSpawn = false
+analysisGui.IgnoreGuiInset = false
+analysisGui.DisplayOrder = 1500
+analysisGui.Parent = player:WaitForChild("PlayerGui")
+
+analyzeBtn = Instance.new("TextButton")
+analyzeBtn.Name = "AnalizarButton"
+analyzeBtn.Size = UDim2.fromOffset(130, 38)
+analyzeBtn.Position = UDim2.new(0.5, 0, 0.14, 0)
+analyzeBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+analyzeBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+analyzeBtn.BorderSizePixel = 0
+analyzeBtn.AutoButtonColor = true
+analyzeBtn.Font = Enum.Font.GothamMedium
+analyzeBtn.TextSize = 14
+analyzeBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+analyzeBtn.Text = "Analizar"
+analyzeBtn.Parent = analysisGui
+
+analyzeBtnCorner = Instance.new("UICorner", analyzeBtn)
+analyzeBtnCorner.CornerRadius = UDim.new(0, 6)
+
+analyzeBtnStroke = Instance.new("UIStroke", analyzeBtn)
+analyzeBtnStroke.Color = Color3.fromRGB(70, 70, 70)
+analyzeBtnStroke.Thickness = 1
+
+makeDraggable(analyzeBtn, analyzeBtn)
+
+analyzeBtn.MouseButton1Click:Connect(function()
+	if analyzingInProgress or analysisFinished then return end
+	analyzingInProgress = true
+	analyzeBtn.Active = false
+
+	for rem = 10, 1, -1 do
+		analyzeBtn.Text = "Analizando " .. tostring(rem) .. "s"
+		task.wait(1)
+	end
+
+	analyzeBtn.Text = "Listo..."
+	applyUltra2Graphics()
+	task.wait(0.2)
+
+	analysisFinished = true
+	analysisGui:Destroy()
+	analysisDoneEvent:Fire()
+end)
+
+if not analysisFinished then
+	analysisDoneEvent.Event:Wait()
+end
+
 _load = loadstring or load
 _version = "1.6.68"
-uiFileName = "KevenHub_UI_" .. _version .. ".lua"
-timeFileName = "KevenHub_UI_" .. _version .. ".time"
+uiFileName = "AlexHub_UI_" .. _version .. ".lua"
+timeFileName = "AlexHub_UI_" .. _version .. ".time"
 
 if not _load then
-    notify("KEVEN HUB", "Tu ejecutor no tiene loadstring/load.")
+    notify("A L E X", "Tu ejecutor no tiene loadstring/load.")
     return
 end
 
@@ -251,107 +946,37 @@ if not cargado then
 end
 
 if not cargado or type(WindUI) ~= "table" then
-    notify("KEVEN HUB", "No se pudo cargar la interfaz. Revisa conexión o ejecutor.")
+    notify("A L E X", "No se pudo cargar la interfaz. Revisa conexión o ejecutor.")
     for _, e in ipairs(erroresCarga) do warn("[WindUI] " .. e) end
     return
 end
 
 okWindow, Window = pcall(function()
     return WindUI:CreateWindow({
-        Title = "KEVEN HUB",
-        Author = "KEVEN HUB",
-        Folder = "Nexvyr_WindUI",
+        Title = "A L E X",
+        Author = "TikTok: alex@11",
+        Folder = "Alex_WindUI",
         Acrylic = false,
         Transparent = false,
         NewElements = true,
-        HideSearchBar = false,
-        Background = "rbxthumb://type=Asset&id=7607741428&w=420&h=420",
-        BackgroundImageTransparency = 0.35,
+        HideSearchBar = true,
         OpenButton = {
-            Title = "KEVEN HUB",
-            Icon = "rbxthumb://type=Asset&id=118232139384203&w=420&h=420",
-            IconSize = 9,
+            Title = "A L E X",
+            IconSize = 0,
             CornerRadius = UDim.new(1),
-            StrokeThickness = 2,
+            StrokeThickness = 1.5,
             Enabled = true,
             Draggable = true,
-            Scale = 0.82,
-            Color = ColorSequence.new(Color3.fromHex("#110070"), Color3.fromHex("#300364"))
+            Scale = 0.78
         },
-        Topbar = { Height = 44, ButtonsType = "Default" }
+        Topbar = { Height = 40, ButtonsType = "Default" }
     })
 end)
 
 if not okWindow or not Window then
-    notify("KEVEN HUB", "Error creando la ventana: " .. tostring(Window))
+    notify("A L E X", "Error creando la ventana: " .. tostring(Window))
     return
 end
-
-rainbowEnabled = true
-rainbowHue = 0
-rainbowLabels = {}
-rainbowGradients = {}
-rainbowLastScan = 0
-
-function rainbowHasTitleInside(obj)
-    for _, sub in ipairs(obj:GetDescendants()) do
-        if (sub:IsA("TextLabel") or sub:IsA("TextButton")) and sub.Text == "KEVEN HUB" then
-            return true
-        end
-    end
-    return false
-end
-
-function rainbowScan()
-    for label in pairs(rainbowLabels) do
-        if not label.Parent then rainbowLabels[label] = nil end
-    end
-    for grad in pairs(rainbowGradients) do
-        if not grad.Parent then rainbowGradients[grad] = nil end
-    end
-
-    local roots = {}
-    local pg = player:FindFirstChild("PlayerGui")
-    if pg then table.insert(roots, pg) end
-    local okcg, cg = pcall(function() return game:GetService("CoreGui") end)
-    if okcg and cg then table.insert(roots, cg) end
-
-    for _, root in ipairs(roots) do
-        for _, d in ipairs(root:GetDescendants()) do
-            if (d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")) and d.Text == "KEVEN HUB" then
-                rainbowLabels[d] = true
-            elseif d:IsA("UIGradient") then
-                local parent = d.Parent
-                if parent and rainbowHasTitleInside(parent) then
-                    rainbowGradients[d] = true
-                end
-            end
-        end
-    end
-end
-
-rainbowScan()
-
-RunService.RenderStepped:Connect(function(dt)
-    if not rainbowEnabled then return end
-    rainbowHue = (rainbowHue + dt * 0.35) % 1
-
-    local now = os.clock()
-    if now - rainbowLastScan > 2 then
-        rainbowLastScan = now
-        rainbowScan()
-    end
-
-    local c1 = Color3.fromHSV(rainbowHue, 1, 1)
-    local c2 = Color3.fromHSV((rainbowHue + 0.12) % 1, 1, 1)
-
-    for label in pairs(rainbowLabels) do
-        if label.Parent then label.TextColor3 = c1 end
-    end
-    for grad in pairs(rainbowGradients) do
-        if grad.Parent then grad.Color = ColorSequence.new(c1, c2) end
-    end
-end)
 
 MainSection = Window:Section({ Title = "Funciones Principales", Icon = "solar:star-bold", Opened = true })
 TrollSection = Window:Section({ Title = "Configs & Extra", Icon = "solar:widget-bold", Opened = true })
@@ -361,24 +986,15 @@ Tabs = {
     Inicio = MainSection:Tab({ Title = "Inicio", Icon = "solar:home-bold" }),
     Aim = MainSection:Tab({ Title = "Aimbot", Icon = "solar:target-bold" }),
     Vis = MainSection:Tab({ Title = "Visuales", Icon = "solar:eye-bold" }),
+    Grafico = MainSection:Tab({ Title = "Grafico", Icon = "solar:sun-bold" }),
     Farm = MainSection:Tab({ Title = "AutoFarm", Icon = "solar:dollar-bold" }),
     Fly = MainSection:Tab({ Title = "Fly", Icon = "solar:rocket-bold" }),
     Speed = MainSection:Tab({ Title = "Speed", Icon = "solar:walking-bold" }),
-    Under = MainSection:Tab({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" }),
-    Estructuras = MainSection:Tab({ Title = "Estructuras", Icon = "solar:buildings-bold" }),
     KillAll = MainSection:Tab({ Title = "Kill All", Icon = "solar:danger-triangle-bold" }),
     RachaFarm = MainSection:Tab({ Title = "Racha Farm", Icon = "solar:flame-bold" }),
     Animaciones = MainSection:Tab({ Title = "Animaciones", Icon = "solar:smile-circle-bold" }),
-    Sonidos = TrollSection:Tab({ Title = "Sonidos", Icon = "solar:speaker-bold" }),
     Guardado = TrollSection:Tab({ Title = "Guardado", Icon = "solar:diskette-bold" }),
-    Music = TrollSection:Tab({ Title = "Música", Icon = "solar:music-note-2-bold" }),
-    Fondos = TrollSection:Tab({ Title = "Fondos", Icon = "solar:gallery-bold" }),
-    Emotes = TrollSection:Tab({ Title = "Emotes", Icon = "solar:emoji-funny-circle-bold" }),
-    Items = TrollSection:Tab({ Title = "Items", Icon = "solar:crown-star-bold" }),
-    Com = TrollSection:Tab({ Title = "Comunidad", Icon = "solar:chat-line-bold" }),
-    Owners = OwnersSection:Tab({ Title = "Owners", Icon = "solar:crown-bold" }),
-    Avisos = OwnersSection:Tab({ Title = "Avisos", Icon = "solar:shield-warning-bold" }),
-    Update = OwnersSection:Tab({ Title = "Update", Icon = "solar:cloud-download-bold" })
+    Owners = OwnersSection:Tab({ Title = "Owners", Icon = "solar:crown-bold" })
 }
 
 COLORES_NEUTROS = {
@@ -532,9 +1148,7 @@ end
 
 function isEnemy(targetPlayer)
     if not targetPlayer or targetPlayer == player then return false end
-
     if tieneMarcaAliado(targetPlayer) then return false end
-
     if not teamCheckEnabled then return true end
 
     local myColorName = player.TeamColor and player.TeamColor.Name or "White"
@@ -561,34 +1175,6 @@ function isEnemy(targetPlayer)
     end
 
     return true
-end
-
-function esCompaneroDeEquipo(targetPlayer)
-    if not targetPlayer or targetPlayer == player then return true end
-
-    local myColor = player.TeamColor
-    local otherColor = targetPlayer.TeamColor
-    if myColor and otherColor then
-        local myName = myColor.Name
-        local otherName = otherColor.Name
-        local myNeutral = COLORES_NEUTROS[myName] == true
-        local otherNeutral = COLORES_NEUTROS[otherName] == true
-        if not myNeutral and not otherNeutral then
-            return myColor == otherColor
-        end
-    end
-
-    if player.Team and targetPlayer.Team then
-        return player.Team == targetPlayer.Team
-    end
-
-    local myAttr = player:GetAttribute("Team") or player:GetAttribute("team")
-    local otherAttr = targetPlayer:GetAttribute("Team") or targetPlayer:GetAttribute("team")
-    if myAttr and otherAttr and myAttr ~= "" and otherAttr ~= "" then
-        return myAttr == otherAttr
-    end
-
-    return false
 end
 
 function estaEnLobby()
@@ -625,19 +1211,6 @@ function IsInMatchStrict()
     if txt == "0:00" or txt == "00:00" or txt == "0:0" then return false end
 
     return txt:match("^%d+:%d%d$") ~= nil
-end
-
-function IsInMatchOrLoading()
-    local gui = player:FindFirstChild("PlayerGui")
-    if not gui then return false end
-    local main = gui:FindFirstChild("Main") or gui
-    local gameFrame = main:FindFirstChild("MainGameFrame")
-    if not gameFrame or not gameFrame.Visible then return false end
-
-    local gameAttr = player:GetAttribute("Game")
-    if gameAttr == nil or gameAttr == "" then return false end
-
-    return true
 end
 
 function esEnemigoValido(targetPlayer)
@@ -684,46 +1257,6 @@ function obtenerPistola()
     return nil
 end
 
-function estaRecargando(arma)
-    if not arma or not arma:IsA("Tool") then return false end
-
-    for _, name in ipairs({"Reloading", "IsReloading", "reloading", "isReloading", "Reload", "reload"}) do
-        local v = arma:GetAttribute(name)
-        if v == true or v == "true" then return true end
-    end
-
-    for _, child in ipairs(arma:GetChildren()) do
-        if child:IsA("BoolValue") and child.Value == true then
-            local n = string.lower(child.Name)
-            if string.find(n, "reload") or string.find(n, "recarg") then
-                return true
-            end
-        end
-    end
-
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
-            local animId = track.Animation and track.Animation.AnimationId or ""
-            if string.find(string.lower(animId), "reload") then
-                return true
-            end
-        end
-    end
-
-    for _, s in ipairs(arma:GetDescendants()) do
-        if s:IsA("Sound") and s.Playing then
-            local n = string.lower(s.Name)
-            if string.find(n, "reload") or string.find(n, "recarg") then
-                return true
-            end
-        end
-    end
-
-    return false
-end
-
 for _, p in ipairs(Players:GetPlayers()) do
     if p ~= player then
         p.CharacterAdded:Connect(function() invalidarMarcaAliado(p) end)
@@ -753,7 +1286,7 @@ function ConnectionManager:Cleanup()
     end
 end
 
--- ================= HITBOX (caja unica, estilo clasico) =================
+-- ================= HITBOX =================
 hitboxCajas = setmetatable({}, { __mode = "k" })
 
 function limpiarHitboxChar(char)
@@ -912,8 +1445,6 @@ function AutoTeleportMainAlt:IsOnMatch()
     local s = self:Snapshot()
     return s and s.InGame == true and s.InMap ~= true and s.Alive
 end
-
-function AutoTeleportMainAlt:IsQueued() return self:Snapshot().InGame == true end
 
 function AutoTeleportMainAlt:ResolvePad(role)
     local rowConfig = PadZoneConfig[self.PlatformRow] or PadZoneConfig["Right Platforms"]
@@ -1243,15 +1774,6 @@ function KillAll:IsLockedTargetValid()
     return root
 end
 
-function KillAll:GetPredictedPos(targetRoot)
-    local vel = Vector3.zero
-    if targetRoot:IsA("BasePart") then
-        vel = targetRoot.AssemblyLinearVelocity
-    end
-    vel = Vector3.new(vel.X, 0, vel.Z)
-    return targetRoot.Position + vel * KILLALL_PREDICTION_TIME
-end
-
 function KillAll:GetClosestEnemy()
     local myRoot = self:GetRoot(player)
     if not myRoot then return nil end
@@ -1504,23 +2026,12 @@ function KillAll:ApproachTarget(myRoot, targetRoot, dt)
             local lookTarget = Vector3.new(targetPos.X, baseY, targetPos.Z)
             local targetCF = CFrame.lookAt(placePos, lookTarget)
 
-            if KILLALL_INSTANT_MODE then
-                if (myPos - placePos).Magnitude > 3 then
-                    self.lastSetCFrame = targetCF
-                    pcall(function()
-                        myRoot.CFrame = targetCF
-                        myRoot.AssemblyLinearVelocity = Vector3.zero
-                        myRoot.AssemblyAngularVelocity = Vector3.zero
-                    end)
-                end
-            else
-                self.lastSetCFrame = targetCF
-                pcall(function()
-                    myRoot.CFrame = targetCF
-                    myRoot.AssemblyLinearVelocity = Vector3.zero
-                    myRoot.AssemblyAngularVelocity = Vector3.zero
-                end)
-            end
+            self.lastSetCFrame = targetCF
+            pcall(function()
+                myRoot.CFrame = targetCF
+                myRoot.AssemblyLinearVelocity = Vector3.zero
+                myRoot.AssemblyAngularVelocity = Vector3.zero
+            end)
 
             if KILLALL_INSTANT_MODE or self:CheckServerValidation(myRoot) then
                 self.sticking = true
@@ -1564,12 +2075,7 @@ function KillAll:ApproachTarget(myRoot, targetRoot, dt)
     local newZ = baseZ + perp.Z * actualJitter
 
     local floorY = self:GetPlatformFloorY(targetRoot)
-    local newY
-    if floorY then
-        newY = floorY - KILLALL_UNDERGROUND_DEPTH
-    else
-        newY = myPos.Y
-    end
+    local newY = floorY and (floorY - KILLALL_UNDERGROUND_DEPTH) or myPos.Y
 
     local newPos = Vector3.new(newX, newY, newZ)
     local lookTarget = Vector3.new(targetPos.X, newPos.Y, targetPos.Z)
@@ -1959,15 +2465,13 @@ flyConn = nil
 flySavedCollide = {}
 flyInput = { f = false, b = false, l = false, r = false, u = false, d = false }
 flyButtons = {}
-underButtons = {}
 
 FLY_ACCENT = Color3.fromRGB(120, 40, 255)
-UNDER_ACCENT = Color3.fromRGB(40, 120, 160)
 FLY_BTN = 46
 FLY_PAD = 8
 
 flyTouchGui = Instance.new("ScreenGui")
-flyTouchGui.Name = "KevenFlyControls"
+flyTouchGui.Name = "AlexFlyControls"
 flyTouchGui.ResetOnSpawn = false
 flyTouchGui.DisplayOrder = 998
 flyTouchGui.Parent = player:WaitForChild("PlayerGui")
@@ -2090,12 +2594,6 @@ makeHoldButton(flyVertFrame, "⬆", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, FL
 makeHoldButton(flyVertFrame, "⬇", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -FLY_PAD), FLY_ACCENT, flyButtons,
     function() flyInput.d = true end, function() flyInput.d = false end)
 
-underFrame = makeFlyPanel(62, 150, UDim2.new(0, 244, 0.5, -75), UNDER_ACCENT)
-makeHoldButton(underFrame, "⬆", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, FLY_PAD), UNDER_ACCENT, underButtons,
-    function() underInputUp = true end, function() underInputUp = false end)
-makeHoldButton(underFrame, "⬇", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -FLY_PAD), UNDER_ACCENT, underButtons,
-    function() underInputDown = true end, function() underInputDown = false end)
-
 function flySetCollisions(state)
     local char = player.Character
     if not char then return end
@@ -2215,7 +2713,7 @@ RunService.Heartbeat:Connect(function(dt)
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     local hrp = char and char:FindFirstChild("HumanoidRootPart")
     if not hum or not hrp or hum.Health <= 0 then return end
-    if flyEnabled or underEnabled or hum.PlatformStand then return end
+    if flyEnabled or hum.PlatformStand then return end
 
     if speedOriginalWalk[char] == nil then speedOriginalWalk[char] = hum.WalkSpeed end
     if hum.WalkSpeed ~= speedOriginalWalk[char] then
@@ -2248,440 +2746,11 @@ player.CharacterAdded:Connect(function(char)
     speedVarTimer = 0
 end)
 
--- ================= UNDER MAP =================
-underSavedCollide = {}
+Tabs.Inicio:Section({ Title = "Aviso de Actualización", Icon = "solar:bell-bing-bold" })
 
-function underSetCollisions(state)
-    local char = player.Character
-    if not char then return end
-    if state then
-        for _, p in ipairs(char:GetDescendants()) do
-            if p:IsA("BasePart") then
-                if underSavedCollide[p] == nil then underSavedCollide[p] = p.CanCollide end
-                p.CanCollide = false
-            end
-        end
-    else
-        for p, v in pairs(underSavedCollide) do
-            if p.Parent then pcall(function() p.CanCollide = v end) end
-        end
-        table.clear(underSavedCollide)
-    end
-end
-
-function underDetener()
-    if not underEnabled then return end
-    underEnabled = false
-    underInputUp = false
-    underInputDown = false
-    resetBotones(underButtons)
-    if underConn then underConn:Disconnect(); underConn = nil end
-    underSetCollisions(false)
-    if underFrame then underFrame.Visible = false end
-    underFloorY = nil
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then pcall(function() hum.PlatformStand = false end) end
-end
-
-function underIniciar()
-    if underEnabled then return end
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not hrp or not hum then return end
-
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = { char }
-    local res = workspace:Raycast(hrp.Position + Vector3.new(0, 2, 0), Vector3.new(0, -600, 0), params)
-    underFloorY = res and res.Position.Y or (hrp.Position.Y - 6)
-
-    underEnabled = true
-    underInputUp = false
-    underInputDown = false
-    resetBotones(underButtons)
-    underSetCollisions(true)
-    pcall(function() hum.PlatformStand = true end)
-    hrp.AssemblyLinearVelocity = Vector3.zero
-    hrp.AssemblyAngularVelocity = Vector3.zero
-    if underFrame then underFrame.Visible = true end
-
-    underConn = RunService.Heartbeat:Connect(function(dt)
-        if not underEnabled then return end
-        local c = player.Character
-        local r = c and c:FindFirstChild("HumanoidRootPart")
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if not r or not h or h.Health <= 0 then underDetener() return end
-        if not underFloorY then return end
-
-        local paso = 0
-        if underInputUp then paso = paso - 35 * dt end
-        if underInputDown then paso = paso + 35 * dt end
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then paso = paso - 35 * dt end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then paso = paso + 35 * dt end
-        if paso ~= 0 then
-            underDepth = math.clamp(underDepth + paso, 2, 500)
-        end
-
-        local mover = h.MoveDirection
-        local dx, dz = 0, 0
-        if mover.Magnitude > 0.1 then
-            dx = mover.X * underSpeed * dt
-            dz = mover.Z * underSpeed * dt
-        end
-
-        local yObjetivo = underFloorY - underDepth
-        pcall(function()
-            r.CFrame = CFrame.new(r.Position.X + dx, yObjetivo, r.Position.Z + dz)
-            r.AssemblyLinearVelocity = Vector3.zero
-            r.AssemblyAngularVelocity = Vector3.zero
-        end)
-        if not h.PlatformStand then h.PlatformStand = true end
-    end)
-end
-
-player.CharacterAdded:Connect(function()
-    if underEnabled then
-        task.spawn(function()
-            task.wait(0.8)
-            if underEnabled then
-                local estaba = underEnabled
-                underEnabled = false
-                underIniciar()
-                if not estaba then underDetener() end
-            end
-        end)
-    end
-end)
-
--- ================= ESTRUCTURAS =================
-structAutoEnabled = false
-structManualEnabled = false
-structRadius = 150
-structIncludeFloors = false
-structIncludeTransparent = false
-structTouchDown = false
-structLastTap = 0
-removedStructures = {}
-
-removedFolder = Instance.new("Folder")
-removedFolder.Name = "KevenRemovedStructures"
-removedFolder.Parent = game:GetService("ReplicatedStorage")
-
-function isStructurePart(part, myPos)
-    if not part or not part:IsA("BasePart") then return false end
-    if part:IsA("Terrain") then return false end
-    if not part.Anchored then return false end
-    if not part.CanCollide then return false end
-    if part.Transparency >= 0.9 and not structIncludeTransparent then return false end
-    if part.Name == "HumanoidRootPart" then return false end
-    if part:FindFirstChildWhichIsA("Humanoid") then return false end
-    if part:FindFirstAncestor("PadZones") then return false end
-    if part:FindFirstAncestor("SpawnablesClient") then return false end
-
-    local myChar = player.Character
-    if myChar and part:IsDescendantOf(myChar) then return false end
-    for _, p in ipairs(Players:GetPlayers()) do
-        local c = p.Character
-        if c and part:IsDescendantOf(c) then return false end
-    end
-
-    if part.Size.X * part.Size.Y * part.Size.Z < 0.4 then return false end
-
-    if not structIncludeFloors then
-        if part.Size.Y <= 2.5 and (part.Size.X * part.Size.Z) >= 300 then return false end
-    end
-
-    if myPos then
-        if (part.Position - myPos).Magnitude > structRadius then return false end
-    end
-
-    return true
-end
-
-function esParteEliminable(part)
-    if not part or not part:IsA("BasePart") then return false end
-    if part:IsA("Terrain") then return false end
-    if part.Name == "HumanoidRootPart" then return false end
-    if part:FindFirstChildWhichIsA("Humanoid") then return false end
-    local myChar = player.Character
-    if myChar and part:IsDescendantOf(myChar) then return false end
-    for _, p in ipairs(Players:GetPlayers()) do
-        local c = p.Character
-        if c and part:IsDescendantOf(c) then return false end
-    end
-    if part:FindFirstAncestor("SpawnablesClient") then return false end
-    if part.Size.X * part.Size.Y * part.Size.Z < 0.01 then return false end
-    return true
-end
-
-isManualTarget = esParteEliminable
-
-function removeStructure(part)
-    local originalParent = part.Parent
-    if not originalParent then return end
-    removedStructures[part] = originalParent
-    pcall(function() part.Parent = removedFolder end)
-end
-
-function destroyStructuresAround()
-    local char = player.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return 0 end
-    local myPos = hrp.Position
-    local count = 0
-    for _, d in ipairs(workspace:GetDescendants()) do
-        if isStructurePart(d, myPos) then
-            removeStructure(d)
-            count = count + 1
-        end
-    end
-    return count
-end
-
-function restoreStructures()
-    for part, parent in pairs(removedStructures) do
-        if part.Parent == removedFolder then
-            pcall(function() part.Parent = parent end)
-        end
-    end
-    table.clear(removedStructures)
-end
-
-function parteBajoElDedo(x, y)
-    local ok, ray = pcall(function() return camera:ViewportPointToRay(x, y) end)
-    if not ok or not ray then return nil end
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = { player.Character, removedFolder }
-    params.IgnoreWater = true
-    local resultado = workspace:Raycast(ray.Origin, ray.Direction * 1000, params)
-    if resultado and resultado.Instance then return resultado.Instance end
-    return nil
-end
-
-function destruirBajoElDedo(x, y)
-    if not structManualEnabled then return end
-    local part = parteBajoElDedo(x, y)
-    if not part then return end
-    if not isManualTarget(part) then return end
-    removeStructure(part)
-end
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    if not structManualEnabled then return end
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        structTouchDown = true
-        destruirBajoElDedo(input.Position.X, input.Position.Y)
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if not structManualEnabled or not structTouchDown then return end
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
-        local now = os.clock()
-        if now - structLastTap < 0.06 then return end
-        structLastTap = now
-        destruirBajoElDedo(input.Position.X, input.Position.Y)
-    end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        structTouchDown = false
-    end
-end)
-
-task.spawn(function()
-    while task.wait(0.6) do
-        if not structAutoEnabled then continue end
-        if not player.Character then continue end
-        pcall(destroyStructuresAround)
-    end
-end)
-
--- ================= MARTILLO DELETE (doble toque) =================
-martilloTool = nil
-martilloPendiente = nil
-martilloPendienteTime = 0
-martilloHighlight = nil
-martilloUltimoAviso = 0
-tapInicio = nil
-tapInicioTime = 0
-
-function martilloLimpiarMarca()
-    if martilloHighlight then
-        pcall(function() martilloHighlight:Destroy() end)
-        martilloHighlight = nil
-    end
-    martilloPendiente = nil
-end
-
-function martilloMarcar(part)
-    martilloLimpiarMarca()
-    martilloPendiente = part
-    martilloPendienteTime = os.clock()
-    local h = Instance.new("Highlight")
-    h.Name = "KevenDeleteMark"
-    h.FillColor = Color3.fromRGB(0, 255, 130)
-    h.FillTransparency = 0.65
-    h.OutlineColor = Color3.fromRGB(0, 255, 130)
-    h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    h.Adornee = part
-    h.Parent = espFolder
-    martilloHighlight = h
-end
-
-function martilloBorrar(part)
-    if not part or not part:IsA("BasePart") then return false end
-    if not isManualTarget(part) then return false end
-    removeStructure(part)
-    return true
-end
-
-function martilloBuscar(x, y)
-    local ok, ray = pcall(function() return camera:ViewportPointToRay(x, y) end)
-    if not ok or not ray then return nil end
-
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.IgnoreWater = true
-    params.FilterDescendantsInstances = { player.Character, removedFolder }
-
-    local origen = ray.Origin
-    local direccion = ray.Direction
-
-    for _ = 1, 5 do
-        local resultado = workspace:Raycast(origen, direccion * 1200, params)
-        if not resultado then return nil end
-        local inst = resultado.Instance
-        if isManualTarget(inst) then return inst end
-        params.FilterDescendantsInstances = { player.Character, removedFolder, inst }
-        origen = resultado.Position + direccion.Unit * 0.15
-    end
-
-    return nil
-end
-
-function martilloTocar(x, y)
-    local char = player.Character
-    if not char or not char:FindFirstChild("delete") then return end
-
-    local parte = martilloBuscar(x, y)
-    if not parte then
-        local ahora = os.clock()
-        if ahora - martilloUltimoAviso > 1.5 then
-            martilloUltimoAviso = ahora
-            notify("KEVEN HUB", "Ahí no hay nada que borrar.")
-        end
-        return
-    end
-
-    if martilloPendiente == parte and (os.clock() - martilloPendienteTime) <= 3 then
-        martilloBorrar(parte)
-        martilloLimpiarMarca()
-    else
-        martilloMarcar(parte)
-    end
-end
-
-function martilloConstruir()
-    local tool = Instance.new("Tool")
-    tool.Name = "delete"
-    tool.RequiresHandle = true
-    tool.CanBeDropped = false
-    tool.ToolTip = "Toca dos veces una pared para borrarla"
-
-    local handle = Instance.new("Part")
-    handle.Name = "Handle"
-    handle.Size = Vector3.new(0.4, 0.4, 2.2)
-    handle.Color = Color3.fromRGB(120, 120, 130)
-    handle.Material = Enum.Material.Metal
-    handle.CanCollide = false
-    handle.CanTouch = false
-    handle.CanQuery = false
-    handle.Massless = true
-    handle.Parent = tool
-
-    local head = Instance.new("Part")
-    head.Name = "Cabeza"
-    head.Size = Vector3.new(1.1, 0.7, 0.65)
-    head.Color = Color3.fromRGB(65, 65, 75)
-    head.Material = Enum.Material.DiamondPlate
-    head.CanCollide = false
-    head.CanTouch = false
-    head.CanQuery = false
-    head.Massless = true
-    head.CFrame = handle.CFrame * CFrame.new(0, 0, -1.05)
-    head.Parent = tool
-
-    local weld = Instance.new("WeldConstraint")
-    weld.Part0 = handle
-    weld.Part1 = head
-    weld.Parent = head
-
-    tool.GripPos = Vector3.new(0, 0, -0.35)
-
-    return tool
-end
-
-function darMartillo()
-    local char = player.Character
-    if char and char:FindFirstChild("delete") then return true end
-    local bp = player:FindFirstChildOfClass("Backpack")
-    if bp and bp:FindFirstChild("delete") then return true end
-    if not bp then return false end
-    local tool = martilloConstruir()
-    tool.Parent = bp
-    martilloTool = tool
-    return true
-end
-
-function quitarMartillo()
-    martilloLimpiarMarca()
-    local char = player.Character
-    if char then
-        local t = char:FindFirstChild("delete")
-        if t then pcall(function() t:Destroy() end) end
-    end
-    local bp = player:FindFirstChildOfClass("Backpack")
-    if bp then
-        local t = bp:FindFirstChild("delete")
-        if t then pcall(function() t:Destroy() end) end
-    end
-    martilloTool = nil
-end
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    if not (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then return end
-    tapInicio = input.Position
-    tapInicioTime = os.clock()
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if not (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then return end
-    if not tapInicio then return end
-    local duracion = os.clock() - tapInicioTime
-    local movido = (input.Position - tapInicio).Magnitude
-    tapInicio = nil
-    if duracion > 0.4 or movido > 18 then return end
-    martilloTocar(input.Position.X, input.Position.Y)
-end)
-
-player.CharacterAdded:Connect(function()
-    martilloLimpiarMarca()
-end)
-
-Tabs.Inicio:Section({ Title = "Personalización", Icon = "solar:palette-bold" })
-
-UIElements.TogRainbow = Tabs.Inicio:Toggle({
-    Title = "Título Arcoíris",
-    Desc = "El nombre KEVEN HUB cambia de color constantemente.",
-    Value = true,
-    Callback = function(v) rainbowEnabled = v end
+Tabs.Inicio:Paragraph({
+    Title = "Nueva pestaña: Grafico",
+    Desc = "• Se añadió la pestaña 'Grafico' (Key: alexander50).\n• Botón Analizar de 10 segundos al ejecutar antes de activar Ultra 2 y abrir el menú.\n• Incluye opciones para activar/desactivar gráficos Ultra 2, iluminación realista (indoor) y volver a los gráficos originales."
 })
 
 Tabs.Inicio:Section({ Title = "Perfil del Jugador", Icon = "solar:user-bold" })
@@ -2698,12 +2767,7 @@ Tabs.Inicio:Paragraph({
 
 Tabs.Inicio:Paragraph({ Title = "Sistema", Desc = "Ejecutor actual: " .. execName })
 
-Tabs.Inicio:Paragraph({
-    Title = "Comunidad",
-    Desc = "Activos: 2038",
-    Image = "rbxthumb://type=Asset&id=118232139384203&w=420&h=420",
-    ImageSize = 32
-})
+Tabs.Inicio:Paragraph({ Title = "Creador", Desc = "TikTok: alex@11" })
 
 Tabs.Inicio:Section({ Title = "Información del Servidor", Icon = "solar:server-bold" })
 
@@ -2712,12 +2776,121 @@ pcall(function() gameNameStr = MarketplaceService:GetProductInfo(game.PlaceId).N
 
 Tabs.Inicio:Paragraph({
     Title = "Juego Actual",
-    Desc = gameNameStr .. "\nPlace ID: " .. game.PlaceId,
-    Image = "rbxthumb://type:GameIcon&id=game.GameId&w=150&h=150",
-    ImageSize = 48
+    Desc = gameNameStr .. "\nPlace ID: " .. game.PlaceId
 })
 
 task.wait()
+
+-- ================= PESTAÑA GRAFICO (CON KEY) =================
+Tabs.Grafico:Section({ Title = "Acceso con Key", Icon = "solar:key-bold" })
+
+enteredGraphicKey = ""
+graficoStatusPara = Tabs.Grafico:Paragraph({
+    Title = "Estado: Bloqueado",
+    Desc = "Ingresa la key para desbloquear los controles gráficos."
+})
+
+Tabs.Grafico:Input({
+    Title = "Ingresar Key",
+    Placeholder = "Escribe la key aquí...",
+    Icon = "solar:lock-password-bold",
+    Callback = function(txt)
+        enteredGraphicKey = tostring(txt or "")
+    end
+})
+
+Tabs.Grafico:Button({
+    Title = "Verificar Key",
+    Icon = "solar:check-circle-bold",
+    Variant = "Primary",
+    Callback = function()
+        local cleanKey = enteredGraphicKey:gsub("^%s+", ""):gsub("%s+$", "")
+        if cleanKey == GRAPHIC_KEY then
+            graficoKeyUnlocked = true
+            graficoStatusPara:Set({
+                Title = "Estado: Desbloqueado",
+                Desc = "Key correcta. Usa los botones de abajo para controlar los gráficos."
+            })
+            notify("A L E X", "Key correcta. Pestaña Grafico desbloqueada.")
+        else
+            notify("A L E X", "Key incorrecta.")
+        end
+    end
+})
+
+Tabs.Grafico:Space()
+Tabs.Grafico:Divider()
+Tabs.Grafico:Space()
+Tabs.Grafico:Section({ Title = "Controles Gráficos Ultra 2", Icon = "solar:sun-bold" })
+
+Tabs.Grafico:Button({
+    Title = "Desactivar Gráficos Ultra",
+    Desc = "Apaga los efectos y ajustes Ultra 2 manteniendo la base.",
+    Icon = "solar:eye-closed-bold",
+    Callback = function()
+        if not graficoKeyUnlocked then
+            notify("A L E X", "Primero ingresa la key válida.")
+            return
+        end
+        ultra2Enabled = false
+        realisticLightEnabled = false
+        configureBreeze(false)
+        indoorFillLight.Enabled = false
+        for _, child in ipairs(Lighting:GetChildren()) do
+            if string.find(child.Name, "DuelosU2_") then child:Destroy() end
+        end
+        restoreAllParts()
+        notify("A L E X", "Gráficos Ultra desactivados.")
+    end
+})
+
+Tabs.Grafico:Button({
+    Title = "Activar Gráficos Ultra",
+    Desc = "Vuelve a aplicar los gráficos Ultra 2 con brisa y reflejos.",
+    Icon = "solar:sun-bold",
+    Variant = "Primary",
+    Callback = function()
+        if not graficoKeyUnlocked then
+            notify("A L E X", "Primero ingresa la key válida.")
+            return
+        end
+        applyUltra2Graphics()
+        notify("A L E X", "Gráficos Ultra activados.")
+    end
+})
+
+Tabs.Grafico:Button({
+    Title = "Activar / Desactivar Iluminación",
+    Desc = "Alterna la iluminación realista en zonas cerradas.",
+    Icon = "solar:lamp-bold",
+    Callback = function()
+        if not graficoKeyUnlocked then
+            notify("A L E X", "Primero ingresa la key válida.")
+            return
+        end
+        if not ultra2Enabled then
+            applyUltra2Graphics()
+        end
+        realisticLightEnabled = not realisticLightEnabled
+        syncIndoorRealisticLight()
+        notify("A L E X", realisticLightEnabled and "Iluminación realista: ON" or "Iluminación realista: OFF")
+    end
+})
+
+Tabs.Grafico:Button({
+    Title = "Volver a Gráficos Originales",
+    Desc = "Restaura la iluminación y materiales originales del juego.",
+    Icon = "solar:refresh-circle-bold",
+    Variant = "Danger",
+    Callback = function()
+        if not graficoKeyUnlocked then
+            notify("A L E X", "Primero ingresa la key válida.")
+            return
+        end
+        restoreOriginalGraphics()
+        notify("A L E X", "Gráficos originales restaurados.")
+    end
+})
 
 Tabs.Aim:Section({ Title = "Auto Shoot", Icon = "solar:target-bold" })
 
@@ -2922,7 +3095,7 @@ task.spawn(function()
                 getgenv().NexvyrTargetPart = nil
                 continue
             end
-            if esCuchillo(arma) or arma.Name == "delete" then
+            if esCuchillo(arma) then
                 getgenv().NexvyrTargetPart = nil
                 continue
             end
@@ -3095,8 +3268,6 @@ Tabs.Fly:Slider({
 Tabs.Fly:Space()
 Tabs.Fly:Paragraph({ Title = "Controles", Desc = "Panel izquierdo: adelante / atrás / lados\nPanel derecho: subir / bajar\nLos botones se iluminan al mantenerlos\nTambién sirve WASD + Espacio/Shift con teclado\nAlt = x2 de velocidad\nArrastra desde el centro del panel para moverlo" })
 
-Tabs.Fly:Paragraph({ Title = "Sobre el Noclip", Desc = "Se quitó del menú. El fly ya desactiva las colisiones mientras vuela y las devuelve al aterrizar, así que no hace falta aparte." })
-
 -- ================= UI SPEED =================
 Tabs.Speed:Section({ Title = "Speed", Icon = "solar:walking-bold" })
 
@@ -3135,160 +3306,7 @@ Tabs.Speed:Button({
     Variant = "Danger",
     Callback = function()
         speedRestaurar()
-        notify("KEVEN HUB", "Velocidad restaurada.")
-    end
-})
-
-Tabs.Speed:Space()
-Tabs.Speed:Paragraph({ Title = "Nota", Desc = "Solo queda el modo CFrame, que es el que no te baneó. Si el juego te corrige, baja a 22." })
-
--- ================= UI UNDER MAP =================
-Tabs.Under:Section({ Title = "Under Map", Icon = "solar:layers-minimalistic-bold" })
-
-UIElements.TogUnder = Tabs.Under:Toggle({
-    Title = "Activar Under Map",
-    Desc = "Te deja flotando debajo del mapa. Con los botones ⬆/⬇ subes y bajas.",
-    Value = false,
-    Callback = function(v)
-        if v then underIniciar() else underDetener() end
-    end
-})
-
-Tabs.Under:Slider({
-    Title = "Profundidad",
-    Desc = "Studs por debajo del suelo",
-    Step = 5,
-    Value = { Min = 2, Max = 500, Default = 45 },
-    Callback = function(v) underDepth = v end
-})
-
-Tabs.Under:Slider({
-    Title = "Velocidad de movimiento",
-    Step = 2,
-    Value = { Min = 5, Max = 200, Default = 40 },
-    Callback = function(v) underSpeed = v end
-})
-
-Tabs.Under:Button({
-    Title = "Bajar 10 studs",
-    Icon = "solar:arrow-down-bold",
-    Variant = "Secondary",
-    Callback = function()
-        underDepth = math.clamp(underDepth + 10, 2, 500)
-    end
-})
-
-Tabs.Under:Button({
-    Title = "Subir 10 studs",
-    Icon = "solar:arrow-up-bold",
-    Variant = "Secondary",
-    Callback = function()
-        underDepth = math.clamp(underDepth - 10, 2, 500)
-    end
-})
-
-Tabs.Under:Button({
-    Title = "Desactivar y volver",
-    Icon = "solar:refresh-circle-bold",
-    Variant = "Danger",
-    Callback = function()
-        underDetener()
-        notify("KEVEN HUB", "Under Map desactivado.")
-    end
-})
-
-Tabs.Under:Space()
-Tabs.Under:Paragraph({ Title = "Cómo funciona", Desc = "Al activarlo te coloca bajo el mapa a la profundidad elegida.\nPanel azul de la izquierda: ⬆ subir / ⬇ bajar.\nTambién sirve Espacio (subir) y Shift (bajar).\nTe mueves con WASD.\nSi mueres se recoloca solo." })
-
--- ================= UI ESTRUCTURAS =================
-Tabs.Estructuras:Section({ Title = "Martillo delete", Icon = "solar:hammer-bold" })
-
-Tabs.Estructuras:Button({
-    Title = "Dar martillo delete",
-    Desc = "Aparece en tu mochila. Toca una pared, se marca en verde, y con un segundo toque se borra.",
-    Icon = "solar:hammer-bold",
-    Variant = "Primary",
-    Callback = function()
-        if darMartillo() then
-            notify("KEVEN HUB", "Martillo añadido a la mochila.")
-        else
-            notify("KEVEN HUB", "No se encontró la mochila. Reaparece e intenta de nuevo.")
-        end
-    end
-})
-
-Tabs.Estructuras:Button({
-    Title = "Quitar martillo delete",
-    Desc = "Lo borra de la mochila.",
-    Icon = "solar:trash-bin-trash-bold",
-    Variant = "Danger",
-    Callback = function()
-        quitarMartillo()
-        notify("KEVEN HUB", "Martillo quitado.")
-    end
-})
-
-Tabs.Estructuras:Paragraph({ Title = "Cómo se usa", Desc = "1. Pulsa Dar martillo delete.\n2. Equípalо desde la mochila.\n3. Toca la pared (se pone verde).\n4. Toca otra vez la misma y desaparece.\nSolo toques cortos, arrastrar la cámara ya no borra nada." })
-
-Tabs.Estructuras:Section({ Title = "Modo manual (tocar sin ítem)", Icon = "solar:cursor-bold" })
-
-Tabs.Estructuras:Toggle({
-    Title = "Destruir tocando",
-    Desc = "Alternativa sin martillo: activa y toca la pantalla.",
-    Value = false,
-    Callback = function(v) structManualEnabled = v end
-})
-
-Tabs.Estructuras:Section({ Title = "Automático (por radio)", Icon = "solar:radar-bold" })
-
-Tabs.Estructuras:Button({
-    Title = "Destruir alrededor",
-    Desc = "Borra todo lo que esté en el radio, de una vez.",
-    Icon = "solar:hammer-bold",
-    Variant = "Primary",
-    Callback = function()
-        local n = destroyStructuresAround()
-        notify("KEVEN HUB", "Estructuras eliminadas: " .. tostring(n))
-    end
-})
-
-Tabs.Estructuras:Toggle({
-    Title = "Auto destruir cerca",
-    Desc = "Va borrando estructuras constantemente mientras te mueves.",
-    Value = false,
-    Callback = function(v) structAutoEnabled = v end
-})
-
-Tabs.Estructuras:Slider({
-    Title = "Radio de destrucción",
-    Step = 10,
-    Value = { Min = 30, Max = 600, Default = 150 },
-    Callback = function(v) structRadius = v end
-})
-
-Tabs.Estructuras:Toggle({
-    Title = "Incluir suelos",
-    Desc = "También borra el piso (ojo, puedes caer).",
-    Value = false,
-    Callback = function(v) structIncludeFloors = v end
-})
-
-Tabs.Estructuras:Toggle({
-    Title = "Incluir objetos invisibles",
-    Desc = "Borra paredes invisibles o con transparencia.",
-    Value = false,
-    Callback = function(v) structIncludeTransparent = v end
-})
-
-Tabs.Estructuras:Space()
-Tabs.Estructuras:Button({
-    Title = "Restaurar estructuras",
-    Desc = "Devuelve todo lo que eliminaste.",
-    Icon = "solar:refresh-circle-bold",
-    Variant = "Danger",
-    Callback = function()
-        restoreStructures()
-        notify("KEVEN HUB", "Estructuras restauradas.")
+        notify("A L E X", "Velocidad restaurada.")
     end
 })
 
@@ -3551,10 +3569,39 @@ UIElements.TogEsp = Tabs.Vis:Toggle({
     Callback = function(s) espEnabled = s end
 })
 
-UIElements.ColEsp = Tabs.Vis:Colorpicker({
-    Title = "Color del ESP",
-    Default = Color3.fromRGB(255, 255, 255),
-    Callback = function(c) espColor = c end
+UIElements.TogEspLines = Tabs.Vis:Toggle({
+    Title = "Líneas",
+    Desc = "Dibuja líneas hacia los enemigos.",
+    Value = false,
+    Callback = function(s) espLinesEnabled = s end
+})
+
+UIElements.TogEspBoxes = Tabs.Vis:Toggle({
+    Title = "Cajas",
+    Desc = "Dibuja cajas alrededor de los enemigos.",
+    Value = false,
+    Callback = function(s) espBoxesEnabled = s end
+})
+
+UIElements.TogVisFOV = Tabs.Vis:Toggle({
+    Title = "FOV",
+    Desc = "Muestra el círculo FOV con el mismo color.",
+    Value = false,
+    Callback = function(s)
+        fovVisiblePreference = s
+        if UIElements.TogShowFOV then pcall(function() UIElements.TogShowFOV:Set(s) end) end
+    end
+})
+
+UIElements.DropVisualColor = Tabs.Vis:Dropdown({
+    Title = "Color (Líneas, Cajas y FOV)",
+    Desc = "Los tres usan este mismo color.",
+    Values = { "Arcoíris", "Rosa", "Rojo" },
+    Value = "Arcoíris",
+    Callback = function(mode)
+        visualColorMode = mode
+        visualCurrentColor = getVisualColor()
+    end
 })
 
 Tabs.Vis:Space()
@@ -3614,8 +3661,73 @@ Players.PlayerAdded:Connect(function(p)
     end
 end)
 
+visOverlayGui = Instance.new("ScreenGui")
+visOverlayGui.Name = "AlexVisOverlayGui"
+visOverlayGui.ResetOnSpawn = false
+visOverlayGui.IgnoreGuiInset = true
+visOverlayGui.DisplayOrder = 997
+visOverlayGui.Parent = player:WaitForChild("PlayerGui")
+
+fovRingFrame = Instance.new("Frame")
+fovRingFrame.Name = "AlexFOVRing"
+fovRingFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+fovRingFrame.BackgroundTransparency = 1
+fovRingFrame.BorderSizePixel = 0
+fovRingFrame.Visible = false
+fovRingFrame.Parent = visOverlayGui
+
+fovRingCorner = Instance.new("UICorner", fovRingFrame)
+fovRingCorner.CornerRadius = UDim.new(1, 0)
+
+fovRingStroke = Instance.new("UIStroke", fovRingFrame)
+fovRingStroke.Thickness = 1.8
+fovRingStroke.Transparency = 0.05
+
+uiLines = {}
+uiBoxes = {}
+
+function getOrCreateLine(p)
+    if not uiLines[p] then
+        local f = Instance.new("Frame")
+        f.Name = "Line_" .. p.Name
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.BorderSizePixel = 0
+        f.Visible = false
+        f.Parent = visOverlayGui
+        uiLines[p] = f
+    end
+    return uiLines[p]
+end
+
+function getOrCreateBox(p)
+    if not uiBoxes[p] then
+        local sq = Instance.new("Frame")
+        sq.Name = "Box_" .. p.Name
+        sq.BackgroundTransparency = 1
+        sq.BorderSizePixel = 0
+        sq.Visible = false
+        sq.Parent = visOverlayGui
+        local st = Instance.new("UIStroke", sq)
+        st.Thickness = 1.8
+        st.Transparency = 0.05
+        uiBoxes[p] = sq
+    end
+    return uiBoxes[p]
+end
+
+function hidePlayerVisuals(p)
+    if uiLines[p] then uiLines[p].Visible = false end
+    if uiBoxes[p] then uiBoxes[p].Visible = false end
+end
+
+function destroyPlayerVisuals(p)
+    if uiLines[p] then pcall(function() uiLines[p]:Destroy() end) uiLines[p] = nil end
+    if uiBoxes[p] then pcall(function() uiBoxes[p]:Destroy() end) uiBoxes[p] = nil end
+end
+
 task.spawn(function()
     while task.wait(0.2) do
+        local col = getVisualColor()
         if espEnabled and IsInMatchStrict() then
             local myChar = player.Character
             local myHead = myChar and myChar:FindFirstChild("Head")
@@ -3641,7 +3753,7 @@ task.spawn(function()
                             end
                             local espObj = activeESPs[p]
                             if espObj.Highlight.Enabled ~= espSettings.Glow then espObj.Highlight.Enabled = espSettings.Glow end
-                            if espObj.Highlight.OutlineColor ~= espColor then espObj.Highlight.OutlineColor = espColor end
+                            if espObj.Highlight.OutlineColor ~= col then espObj.Highlight.OutlineColor = col end
                         else
                             cleanESP(p)
                         end
@@ -3656,34 +3768,83 @@ task.spawn(function()
     end
 end)
 
-FOVCircle = nil
-if Drawing then
-    FOVCircle = Drawing.new("Circle")
-    FOVCircle.Position = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
-    FOVCircle.Radius = fovRadius
-    FOVCircle.Filled = false
-    FOVCircle.Color = Color3.fromRGB(255, 255, 255)
-    FOVCircle.Visible = false
-    FOVCircle.Thickness = 1
-end
-
 RunService.RenderStepped:Connect(function()
-    if fovVisiblePreference and FOVCircle then
-        FOVCircle.Position = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
-        FOVCircle.Radius = fovRadius
-        FOVCircle.Visible = true
-        if silentAimFovEnabled and getgenv().NexvyrTargetPart then
-            FOVCircle.Color = Color3.fromRGB(0, 255, 0)
-        else
-            FOVCircle.Color = Color3.fromRGB(255, 255, 255)
+    visualCurrentColor = getVisualColor()
+    local col = visualCurrentColor
+    local cam = workspace.CurrentCamera
+    local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+
+    if fovVisiblePreference then
+        local diameter = math.max(16, fovRadius * 2)
+        fovRingFrame.Position = UDim2.fromOffset(vp.X / 2, vp.Y / 2)
+        fovRingFrame.Size = UDim2.fromOffset(diameter, diameter)
+        fovRingStroke.Color = col
+        fovRingFrame.Visible = true
+    else
+        fovRingFrame.Visible = false
+    end
+
+    local inMatch = IsInMatchStrict()
+    local originScreen = Vector2.new(vp.X / 2, vp.Y)
+
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= player then
+            local char = p.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            local head = char and char:FindFirstChild("Head")
+            local dead = serverDeadCharacters[char] == true or not hum or hum.Health <= 0
+
+            if inMatch and char and not dead and hrp and head and isEnemy(p) and cam then
+                local rootPos, rootVis = cam:WorldToViewportPoint(hrp.Position)
+                local topPos = cam:WorldToViewportPoint(head.Position + Vector3.new(0, 0.75, 0))
+                local botPos = cam:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3.1, 0))
+
+                if rootVis and rootPos.Z > 0 then
+                    local targetPt = Vector2.new(rootPos.X, botPos.Y)
+
+                    if espLinesEnabled then
+                        local ln = getOrCreateLine(p)
+                        local diff = targetPt - originScreen
+                        local len = math.max(2, diff.Magnitude)
+                        local ang = math.atan2(diff.Y, diff.X)
+                        local mid = (originScreen + targetPt) / 2
+                        ln.Size = UDim2.fromOffset(len, 2)
+                        ln.Position = UDim2.fromOffset(mid.X, mid.Y)
+                        ln.Rotation = math.deg(ang)
+                        ln.BackgroundColor3 = col
+                        ln.Visible = true
+                    elseif uiLines[p] then
+                        uiLines[p].Visible = false
+                    end
+
+                    if espBoxesEnabled then
+                        local boxH = math.clamp(math.abs(botPos.Y - topPos.Y), 16, 600)
+                        local boxW = math.clamp(boxH * 0.58, 12, 420)
+                        local x0 = rootPos.X - boxW / 2
+                        local y0 = math.min(topPos.Y, botPos.Y)
+                        local sq = getOrCreateBox(p)
+                        sq.Position = UDim2.fromOffset(x0, y0)
+                        sq.Size = UDim2.fromOffset(boxW, boxH)
+                        local st = sq:FindFirstChildOfClass("UIStroke")
+                        if st then st.Color = col end
+                        sq.Visible = true
+                    elseif uiBoxes[p] then
+                        uiBoxes[p].Visible = false
+                    end
+                else
+                    hidePlayerVisuals(p)
+                end
+            else
+                hidePlayerVisuals(p)
+            end
         end
-    elseif FOVCircle then
-        FOVCircle.Visible = false
     end
 end)
 
 Players.PlayerRemoving:Connect(function(p)
     cleanESP(p)
+    destroyPlayerVisuals(p)
 end)
 
 Tabs.Farm:Section({ Title = "Farmeo de Evento", Icon = "solar:gift-bold" })
@@ -3962,1190 +4123,23 @@ Tabs.Animaciones:Button({
     end
 })
 
-KillSoundEnabled = false
-RecargaDisparoEnabled = false
-SelectedKillSound = "Onichaaan"
-KillSoundVolume = 1
-
-KillSounds = {
-    { Name = "Onichaaan",       Id = "114361503583259" },
-    { Name = "Omagaaa",         Id = "4496966777" },
-    { Name = "korummm",         Id = "119896940405402" },
-    { Name = "FAAAH XD",        Id = "92076037937225" },
-    { Name = "Campana meme",    Id = "107378927201728" },
-    { Name = "Enrique",         Id = "100688006999379" },
-    { Name = "Magia de anime",  Id = "109296938403067" },
-    { Name = "Risa anime",      Id = "93739527256723" },
-    { Name = "Gemido",          Id = "94981264286350" },
-    { Name = "Magic 2",         Id = "100507897550384" },
-    { Name = "OwO",             Id = "71942674274967" },
-    { Name = "SEMPAI >.<",      Id = "115498703521334" },
-    { Name = "Ahhh:3",          Id = "83559496188823" },
-    { Name = "ñyaa >//~//<",    Id = "78798011197804" },
-}
-
-KillSoundPlayer = Instance.new("Sound")
-KillSoundPlayer.Name = "NexvyrKillSound"
-KillSoundPlayer.Volume = 1
-KillSoundPlayer.Looped = false
-KillSoundPlayer.Parent = SoundService
-
-ShootReloadOptions = {
-    ["Revolver + Recarga"]     = { Shoot = "680140087",       Reload = "138084889" },
-    ["Magia de Anime"]         = { Shoot = "109296938403067", Reload = nil },
-    ["Láser + Recarga láser"]  = { Shoot = "4400449399",      Reload = "129456040607483" },
-}
-SelectedShootReload = "Revolver + Recarga"
-
-SHOOT_SOUND_MAX_DURATION = 1.5
-shootSoundToken = 0
-lastShootSoundTime = 0
-SHOOT_SOUND_MIN_INTERVAL = 0.05
-
-ShootSoundPlayer = Instance.new("Sound")
-ShootSoundPlayer.Name = "NexvyrShootSound"
-ShootSoundPlayer.Volume = 1
-ShootSoundPlayer.Looped = false
-ShootSoundPlayer.Parent = SoundService
-
-ReloadSoundPlayer = Instance.new("Sound")
-ReloadSoundPlayer.Name = "NexvyrReloadSound"
-ReloadSoundPlayer.Volume = 1
-ReloadSoundPlayer.Looped = false
-ReloadSoundPlayer.Parent = SoundService
-
-function PlayShootSound()
-    if not RecargaDisparoEnabled then return end
-    local cfg = ShootReloadOptions[SelectedShootReload]
-    if not cfg or not cfg.Shoot then return end
-    local now = tick()
-    if now - lastShootSoundTime < SHOOT_SOUND_MIN_INTERVAL then return end
-    lastShootSoundTime = now
-    shootSoundToken = shootSoundToken + 1
-    local myToken = shootSoundToken
-    ShootSoundPlayer:Stop()
-    ShootSoundPlayer.SoundId = "rbxassetid://" .. cfg.Shoot
-    ShootSoundPlayer.Volume = KillSoundVolume
-    ShootSoundPlayer:Play()
-    task.delay(SHOOT_SOUND_MAX_DURATION, function()
-        if shootSoundToken == myToken and ShootSoundPlayer.Playing then
-            ShootSoundPlayer:Stop()
-        end
-    end)
-end
-
-function PlayReloadSound()
-    if not RecargaDisparoEnabled then return end
-    local cfg = ShootReloadOptions[SelectedShootReload]
-    if not cfg or not cfg.Reload then return end
-    ReloadSoundPlayer:Stop()
-    ReloadSoundPlayer.SoundId = "rbxassetid://" .. cfg.Reload
-    ReloadSoundPlayer.Volume = KillSoundVolume
-    ReloadSoundPlayer:Play()
-end
-
-FIRE_SOUND_KEYWORDS = {
-    "fire","shoot","shot","gun","burst","shotgun","gunshot","muzzle","rifle","pistol","shooting","firing"
-}
-
-function isFireSound(s)
-    if not s:IsA("Sound") then return false end
-    local n = string.lower(s.Name)
-    for _, kw in ipairs(FIRE_SOUND_KEYWORDS) do
-        if string.find(n, kw, 1, true) then return true end
-    end
-    return false
-end
-
-function HookFireSound(s)
-    if not s:IsA("Sound") then return end
-    if not isFireSound(s) then return end
-    if s:GetAttribute("NexvyrFireHooked") then return end
-    s:SetAttribute("NexvyrFireHooked", true)
-    s.Played:Connect(function()
-        if not RecargaDisparoEnabled then return end
-        local char = player.Character
-        if not char then return end
-        if s:IsDescendantOf(char) or s:IsDescendantOf(player:FindFirstChildOfClass("Backpack") or char) then
-            PlayShootSound()
-        end
-    end)
-end
-
-function HookShootOnTool(tool)
-    if not tool or not tool:IsA("Tool") then return end
-    for _, d in ipairs(tool:GetDescendants()) do HookFireSound(d) end
-    if not tool:GetAttribute("NexvyrToolHooked") then
-        tool:SetAttribute("NexvyrToolHooked", true)
-        tool.DescendantAdded:Connect(HookFireSound)
-    end
-end
-
-function HookShootOnRoot(root)
-    if not root then return end
-    for _, child in ipairs(root:GetChildren()) do
-        if child:IsA("Tool") then HookShootOnTool(child) end
-    end
-    root.ChildAdded:Connect(function(child)
-        if child:IsA("Tool") then HookShootOnTool(child) end
-    end)
-end
-
-task.spawn(function()
-    local lastReloadState = false
-    while task.wait(0.05) do
-        if not RecargaDisparoEnabled then lastReloadState = false continue end
-        local char = player.Character
-        if not char then lastReloadState = false continue end
-        local arma = char:FindFirstChildOfClass("Tool")
-        if not arma or esCuchillo(arma) or arma.Name == "delete" then lastReloadState = false continue end
-        local recargando = estaRecargando(arma)
-        if recargando and not lastReloadState then PlayReloadSound() end
-        lastReloadState = recargando
-    end
-end)
-
-function GetKillSoundIdByName(soundName)
-    for _, s in ipairs(KillSounds) do
-        if s.Name == soundName then return s.Id end
-    end
-    return KillSounds[1].Id
-end
-
-function PlayKillSound()
-    if not KillSoundEnabled then return end
-    KillSoundPlayer:Stop()
-    KillSoundPlayer.SoundId = "rbxassetid://" .. GetKillSoundIdByName(SelectedKillSound)
-    KillSoundPlayer.Volume = KillSoundVolume
-    KillSoundPlayer:Play()
-end
-
-lastKillSoundTime = 0
-KILL_SOUND_COOLDOWN = 0.08
-function TryPlayKillSound()
-    if not KillSoundEnabled then return end
-    local now = tick()
-    if now - lastKillSoundTime < KILL_SOUND_COOLDOWN then return end
-    lastKillSoundTime = now
-    PlayKillSound()
-end
-
-KILL_STAT_NAMES = { kos = true, kills = true, kill = true, ko = true, killed = true, eliminations = true, kills_count = true }
-
-function HookStatValue(stat)
-    if not stat then return end
-    if not (stat:IsA("IntValue") or stat:IsA("NumberValue")) then return end
-    if not KILL_STAT_NAMES[string.lower(stat.Name)] then return end
-    if stat:GetAttribute("NexvyrKOHooked") then return end
-    stat:SetAttribute("NexvyrKOHooked", true)
-    local lastVal = stat.Value
-    stat:GetPropertyChangedSignal("Value"):Connect(function()
-        if stat.Value > lastVal then TryPlayKillSound() end
-        lastVal = stat.Value
-    end)
-end
-
-function HookLeaderstatsContainer(container)
-    if not container then return end
-    for _, stat in ipairs(container:GetChildren()) do HookStatValue(stat) end
-    container.ChildAdded:Connect(HookStatValue)
-end
-
-KILL_ATTR_NAMES = {"KOs","Kills","kos","kills","KO","killed","Eliminations"}
-for _, attrName in ipairs(KILL_ATTR_NAMES) do
-    local lastVal = tonumber(player:GetAttribute(attrName))
-    player:GetAttributeChangedSignal(attrName):Connect(function()
-        local newVal = tonumber(player:GetAttribute(attrName))
-        if newVal ~= nil and lastVal ~= nil and newVal > lastVal then TryPlayKillSound() end
-        lastVal = newVal
-    end)
-end
-
-if player:FindFirstChild("leaderstats") then HookLeaderstatsContainer(player:FindFirstChild("leaderstats")) end
-for _, containerName in ipairs({"Stats","stats","PlayerStats"}) do
-    local cont = player:FindFirstChild(containerName)
-    if cont then HookLeaderstatsContainer(cont) end
-end
-player.ChildAdded:Connect(function(child)
-    if child.Name == "leaderstats" then HookLeaderstatsContainer(child) end
-    for _, containerName in ipairs({"Stats","stats","PlayerStats"}) do
-        if child.Name == containerName then HookLeaderstatsContainer(child) end
-    end
-end)
-
-function HookKillOnCharacter(targetPlayer, character)
-    local humanoid = character:WaitForChild("Humanoid", 5)
-    if not humanoid then return end
-    humanoid.Died:Connect(function()
-        if not KillSoundEnabled then return end
-        local tag = humanoid:FindFirstChild("creator")
-        if tag and tag.Value == player then TryPlayKillSound() end
-    end)
-end
-
-function HookKillPlayer(targetPlayer)
-    if targetPlayer == player then return end
-    if targetPlayer.Character then task.spawn(HookKillOnCharacter, targetPlayer, targetPlayer.Character) end
-    targetPlayer.CharacterAdded:Connect(function(c) HookKillOnCharacter(targetPlayer, c) end)
-end
-
-for _, p in ipairs(Players:GetPlayers()) do HookKillPlayer(p) end
-Players.PlayerAdded:Connect(HookKillPlayer)
-
-OriginalGunVolumes = {}
-HookedGunSounds = setmetatable({}, { __mode = "k" })
-
-function MuteOwnSound(s)
-    if not s:IsA("Sound") then return end
-    if s.Name == "NexvyrKillSound" or s.Name == "WindUI_MusicPlayer" or s.Name == "NexvyrShootSound" or s.Name == "NexvyrReloadSound" then return end
-    if OriginalGunVolumes[s] == nil and s.Volume > 0 then OriginalGunVolumes[s] = s.Volume end
-    if RecargaDisparoEnabled then s.Volume = 0 end
-    if not HookedGunSounds[s] then
-        HookedGunSounds[s] = true
-        s:GetPropertyChangedSignal("Volume"):Connect(function()
-            if RecargaDisparoEnabled and s.Volume ~= 0 then
-                OriginalGunVolumes[s] = s.Volume
-                s.Volume = 0
-            end
-        end)
-        s.Played:Connect(function()
-            if RecargaDisparoEnabled then s.Volume = 0 end
-        end)
-    end
-end
-
-function HookOwnRoot(root)
-    if not root then return end
-    for _, d in ipairs(root:GetDescendants()) do MuteOwnSound(d) end
-    root.DescendantAdded:Connect(MuteOwnSound)
-end
-
-function ApplyMuteState(state)
-    if state then
-        for s in pairs(OriginalGunVolumes) do
-            if s.Parent then s.Volume = 0 end
-        end
-        if player.Character then
-            for _, d in ipairs(player.Character:GetDescendants()) do MuteOwnSound(d) end
-        end
-        local backpack = player:FindFirstChildOfClass("Backpack")
-        if backpack then
-            for _, d in ipairs(backpack:GetDescendants()) do MuteOwnSound(d) end
-        end
-    else
-        for s, v in pairs(OriginalGunVolumes) do
-            if s.Parent then s.Volume = v end
-        end
-    end
-end
-
-if player.Character then
-    HookOwnRoot(player.Character)
-    HookShootOnRoot(player.Character)
-end
-if player:FindFirstChildOfClass("Backpack") then
-    HookOwnRoot(player:FindFirstChildOfClass("Backpack"))
-    HookShootOnRoot(player:FindFirstChildOfClass("Backpack"))
-end
-player.CharacterAdded:Connect(function(c)
-    HookOwnRoot(c)
-    HookShootOnRoot(c)
-    local bp = player:WaitForChild("Backpack", 5)
-    if bp then
-        HookOwnRoot(bp)
-        HookShootOnRoot(bp)
-    end
-    task.wait(2)
-    if RecargaDisparoEnabled then ApplyMuteState(true) end
-end)
-
-Tabs.Sonidos:Section({ Title = "Sonido de Muerte", Icon = "solar:speaker-bold" })
-
-Tabs.Sonidos:Toggle({
-    Title = "Sonido de Kill",
-    Value = false,
-    Callback = function(v)
-        KillSoundEnabled = v
-        if not v then KillSoundPlayer:Stop() end
-    end
-})
-
-KillSoundDropdownValues = {}
-for _, s in ipairs(KillSounds) do table.insert(KillSoundDropdownValues, s.Name) end
-
-Tabs.Sonidos:Dropdown({
-    Title = "Sonido de muerte",
-    Values = KillSoundDropdownValues,
-    Value = "Onichaaan",
-    Callback = function(selected) SelectedKillSound = selected end
-})
-
-Tabs.Sonidos:Section({ Title = "Disparo y Recarga", Icon = "solar:target-bold" })
-
-Tabs.Sonidos:Toggle({
-    Title = "Recarga + disparo",
-    Value = false,
-    Callback = function(v)
-        RecargaDisparoEnabled = v
-        if not v then
-            ShootSoundPlayer:Stop()
-            ReloadSoundPlayer:Stop()
-        end
-        ApplyMuteState(v)
-    end
-})
-
-Tabs.Sonidos:Dropdown({
-    Title = "Sonido de disparo",
-    Values = { "Revolver + Recarga", "Magia de Anime", "Láser + Recarga láser" },
-    Value = "Revolver + Recarga",
-    Callback = function(selected) SelectedShootReload = selected end
-})
-
-Tabs.Sonidos:Slider({
-    Title = "Volumen",
-    Step = 0.1,
-    Value = { Min = 1, Max = 3, Default = 1 },
-    Callback = function(v)
-        KillSoundVolume = v
-        KillSoundPlayer.Volume = v
-        ShootSoundPlayer.Volume = v
-        ReloadSoundPlayer.Volume = v
-    end
-})
-
-MusicPlayer = Instance.new("Sound")
-MusicPlayer.Name = "WindUI_MusicPlayer"
-MusicPlayer.Looped = false
-MusicPlayer.Volume = 0.5
-MusicPlayer.Parent = SoundService
-
-SongList = {
-    { Name = "Victor Mendivil - Alaska", Id = "129835555921519" },
-    { Name = "Omar Camacho x Victor Mendivil - 4x4", Id = "129861625737089" },
-    { Name = "Victor Mendivil - Mix corridos", Id = "116204807677377" },
-    { Name = "Canción 1", Id = "84944985070181" },
-    { Name = "Canción 2", Id = "87570666848900" },
-    { Name = "Canción 3", Id = "82746224492420" },
-    { Name = "Canción 4", Id = "71393805905055" },
-    { Name = "Canción 5", Id = "75688616622595" },
-    { Name = "Canción 6", Id = "135609653444873" },
-    { Name = "Canción 7", Id = "93699644879957" },
-    { Name = "Canción 8", Id = "110398343528156" },
-    { Name = "Canción 9", Id = "138863509657081" },
-    { Name = "Canción 10", Id = "115440201770223" },
-    { Name = "Canción 11", Id = "128048502331483" },
-    { Name = "Canción 12", Id = "135321902579514" },
-    { Name = "Canción 13", Id = "131465489873214" },
-    { Name = "Canción 14", Id = "130850443327857" },
-    { Name = "Canción 15", Id = "114251283092101" },
-    { Name = "Canción 16", Id = "137921614306810" },
-    { Name = "Canción 17", Id = "112256301054180" },
-    { Name = "Canción 18", Id = "129335784233871" },
-    { Name = "Canción 19", Id = "131138140699293" },
-    { Name = "Canción 20", Id = "120415531440122" },
-    { Name = "Canción 21", Id = "137764607472068" },
-    { Name = "Canción 22", Id = "119132225751169" },
-    { Name = "Canción 23", Id = "127975941338012" },
-    { Name = "Canción 24", Id = "133658229381534" },
-    { Name = "Canción 25", Id = "128763351154831" },
-    { Name = "Canción 26", Id = "115207942641835" },
-    { Name = "Canción 27", Id = "130517938320271" },
-    { Name = "Canción 28", Id = "118214732302865" },
-    { Name = "Canción 29", Id = "134920185761923" },
-    { Name = "Canción 30", Id = "126641208732290" },
-}
-
-CurrentIndex = 1
-ShuffleOn = false
-NowPlayingParagraph = nil
-
-function OptionLabel(song) return song.Name .. " (" .. song.Id .. ")" end
-
-function UpdateNowPlaying()
-    local song = SongList[CurrentIndex]
-    if song and NowPlayingParagraph then
-        pcall(function() NowPlayingParagraph:SetTitle(song.Name) end)
-        NowPlayingParagraph:SetDesc(("%s • ID: %s • %s"):format(song.Name, song.Id, MusicPlayer.Playing and "Reproduciendo" or "Pausado"))
-    end
-end
-
-musicLoadToken = 0
-
-function fmtTime(s)
-    s = math.max(0, math.floor(tonumber(s) or 0))
-    return ("%d:%02d"):format(math.floor(s / 60), s % 60)
-end
-
-function LoadSong(index)
-    local song = SongList[index]
-    if not song then return end
-    CurrentIndex = index
-    musicLoadToken = musicLoadToken + 1
-    local token = musicLoadToken
-
-    MusicPlayer:Stop()
-    MusicPlayer.SoundId = "rbxassetid://" .. song.Id
-    UpdateNowPlaying()
-
-    local started = false
-    local function tryPlay()
-        if started or token ~= musicLoadToken then return end
-        started = true
-        pcall(function() MusicPlayer:Play() end)
-        if not MusicPlayer.Playing then
-            notify("KEVEN HUB", "No se pudo reproducir: " .. song.Name)
-        end
-        UpdateNowPlaying()
-    end
-
-    local function esValida()
-        return MusicPlayer.IsLoaded or MusicPlayer.TimeLength > 0
-    end
-
-    if esValida() then
-        tryPlay()
-    else
-        local conn
-        conn = MusicPlayer.Loaded:Connect(function()
-            if conn then conn:Disconnect() end
-            tryPlay()
-        end)
-        task.delay(12, function()
-            if conn then conn:Disconnect() end
-            if token ~= musicLoadToken then return end
-            if esValida() then tryPlay()
-            else notify("KEVEN HUB", "ID inválido o privado: " .. song.Id) end
-        end)
-    end
-end
-
-function PlaySong()
-    if MusicPlayer.SoundId == "" then
-        LoadSong(CurrentIndex)
-    elseif MusicPlayer.IsLoaded or MusicPlayer.TimeLength > 0 then
-        if not MusicPlayer.Playing then MusicPlayer:Resume() end
-        UpdateNowPlaying()
-    else
-        LoadSong(CurrentIndex)
-    end
-end
-
-function PauseSong()
-    if MusicPlayer.Playing then MusicPlayer:Pause() end
-    UpdateNowPlaying()
-end
-
-function StopSong()
-    MusicPlayer:Stop()
-    MusicPlayer.SoundId = ""
-    UpdateNowPlaying()
-end
-
-function NextSong()
-    local nextIndex
-    if ShuffleOn then nextIndex = math.random(1, #SongList)
-    else
-        nextIndex = CurrentIndex + 1
-        if nextIndex > #SongList then nextIndex = 1 end
-    end
-    LoadSong(nextIndex)
-end
-
-function PrevSong()
-    local prevIndex
-    if ShuffleOn then prevIndex = math.random(1, #SongList)
-    else
-        prevIndex = CurrentIndex - 1
-        if prevIndex < 1 then prevIndex = #SongList end
-    end
-    LoadSong(prevIndex)
-end
-
-MusicPlayer.Ended:Connect(function() NextSong() end)
-
-task.spawn(function()
-    while task.wait(0.5) do
-        if not NowPlayingParagraph then continue end
-        local song = SongList[CurrentIndex]
-        if not song then continue end
-        if MusicPlayer.Playing then
-            NowPlayingParagraph:SetDesc(("%s • %s / %s"):format(song.Name, fmtTime(MusicPlayer.TimePosition), fmtTime(MusicPlayer.TimeLength)))
-        end
-    end
-end)
-
-Tabs.Music:Section({ Title = "Ahora suena", Icon = "solar:music-note-bold" })
-NowPlayingParagraph = Tabs.Music:Paragraph({ Title = "Sin canción seleccionada", Desc = "Presiona Reproducir para comenzar", Icon = "solar:music-note-2-bold" })
-
-Tabs.Music:Section({ Title = "Controles", Icon = "solar:tuning-2-bold" })
-Tabs.Music:Button({ Title = "Anterior", Desc = "Retrocede a la canción previa", Icon = "solar:skip-previous-bold", Variant = "Secondary", Callback = function() PrevSong() end })
-Tabs.Music:Button({ Title = "Siguiente", Desc = "Avanza a la siguiente canción", Icon = "solar:skip-next-bold", Variant = "Secondary", Callback = function() NextSong() end })
-Tabs.Music:Button({ Title = "Reproducir", Desc = "Inicia o reanuda la canción actual", Icon = "solar:play-circle-bold", Variant = "Primary", Callback = function() PlaySong() end })
-Tabs.Music:Button({ Title = "Pausar", Desc = "Pausa la reproducción sin perder el avance", Icon = "solar:pause-circle-bold", Variant = "Secondary", Callback = function() PauseSong() end })
-Tabs.Music:Button({ Title = "Detener", Desc = "Corta la música por completo", Icon = "solar:close-circle-bold", Variant = "Danger", Callback = function() StopSong() end })
-
-Tabs.Music:Section({ Title = "Mantenimiento", Icon = "solar:checklist-bold" })
-
-Tabs.Music:Button({
-    Title = "Verificar lista",
-    Desc = "Prueba todas las canciones y borra las que estén muertas o privadas.",
-    Icon = "solar:checklist-bold",
-    Variant = "Secondary",
-    Callback = function()
-        task.spawn(function()
-            notify("KEVEN HUB", "Verificando lista, espera...")
-            local muertas = 0
-            for i = #SongList, 1, -1 do
-                local song = SongList[i]
-                local probe = Instance.new("Sound")
-                probe.SoundId = "rbxassetid://" .. song.Id
-                probe.Parent = SoundService
-                pcall(function() probe.Loaded:Wait(4) end)
-                if not (probe.IsLoaded or probe.TimeLength > 0) then
-                    table.remove(SongList, i)
-                    muertas = muertas + 1
-                end
-                probe:Destroy()
-                task.wait(0.05)
-            end
-            if CurrentIndex > #SongList then CurrentIndex = 1 end
-            RefreshDropdownOptions()
-            notify("KEVEN HUB", ("Listo. Canciones eliminadas: %d. Quedan: %d"):format(muertas, #SongList))
-        end)
-    end
-})
-
-Tabs.Music:Button({
-    Title = "Quitar canción actual",
-    Desc = "Borra de la lista la canción seleccionada.",
-    Icon = "solar:trash-bin-trash-bold",
-    Variant = "Danger",
-    Callback = function()
-        if #SongList <= 1 then return end
-        local nombre = SongList[CurrentIndex] and SongList[CurrentIndex].Name or "?"
-        table.remove(SongList, CurrentIndex)
-        if CurrentIndex > #SongList then CurrentIndex = 1 end
-        RefreshDropdownOptions()
-        notify("KEVEN HUB", "Quitada: " .. nombre)
-    end
-})
-
-Tabs.Music:Section({ Title = "Seleccionar música", Icon = "solar:playlist-bold" })
-SongDropdown = Tabs.Music:Dropdown({
-    Title = "Canción",
-    Desc = "Elige una canción de la lista para reproducirla",
-    Icon = "solar:music-note-bold",
-    Values = (function()
-        local options = {}
-        for _, song in ipairs(SongList) do table.insert(options, OptionLabel(song)) end
-        return options
-    end)(),
-    Callback = function(selected)
-        for i, song in ipairs(SongList) do
-            if selected == OptionLabel(song) then LoadSong(i); break end
-        end
-    end,
-})
-
-Tabs.Music:Section({ Title = "Preferencias de reproducción", Icon = "solar:settings-bold" })
-Tabs.Music:Toggle({ Title = "Reproducción aleatoria", Desc = "Elige una canción al azar cada vez que avanza", Value = false, Callback = function(state) ShuffleOn = state end })
-Tabs.Music:Toggle({ Title = "Repetir canción", Desc = "Vuelve a reproducir la misma canción al terminar", Value = false, Callback = function(state) MusicPlayer.Looped = state end })
-Tabs.Music:Slider({ Title = "Volumen", Desc = "Ajusta qué tan fuerte suena la música", Icon = "solar:volume-loud-bold", Value = { Min = 0, Max = 100, Default = 50 }, Callback = function(value) MusicPlayer.Volume = value / 100 end })
-
-Tabs.Music:Section({ Title = "IDs de música", Icon = "solar:playlist-bold" })
-NewName, NewId = "", ""
-Tabs.Music:Input({ Title = "Nombre de la canción", Icon = "solar:text-field-bold", Placeholder = "Ej: Mi canción", Callback = function(value) NewName = value end })
-Tabs.Music:Input({ Title = "ID de Roblox (rbxassetid)", Icon = "solar:hashtag-bold", Placeholder = "Ej: 1234567890", Callback = function(value) NewId = value end })
-
-function RefreshDropdownOptions()
-    local options = {}
-    for _, song in ipairs(SongList) do table.insert(options, OptionLabel(song)) end
-    if SongDropdown and SongDropdown.Refresh then SongDropdown:Refresh(options) end
-end
-
-function parseAudioId(text)
-    if not text then return nil end
-    local id = tostring(text):match("(%d+)")
-    if id and #id >= 6 then return id end
-    return nil
-end
-
-Tabs.Music:Button({
-    Title = "Probar ID",
-    Desc = "Reproduce el ID escrito arriba sin guardarlo en la lista.",
-    Icon = "solar:play-bold",
-    Variant = "Secondary",
-    Callback = function()
-        local id = parseAudioId(NewId)
-        if not id then notify("KEVEN HUB", "ID inválido. Pega el número o el link completo.") return end
-        table.insert(SongList, { Name = "Prueba " .. id, Id = id })
-        RefreshDropdownOptions()
-        LoadSong(#SongList)
-    end,
-})
-
-Tabs.Music:Button({
-    Title = "Añadir canción",
-    Desc = "Guarda el nombre e ID escritos arriba en la lista. Acepta link completo.",
-    Icon = "solar:add-circle-bold",
-    Variant = "Primary",
-    Callback = function()
-        local id = parseAudioId(NewId)
-        if NewName == "" then notify("KEVEN HUB", "Escribe un nombre.") return end
-        if not id then notify("KEVEN HUB", "ID inválido. Pega el número o el link completo.") return end
-        for _, song in ipairs(SongList) do
-            if song.Id == id then notify("KEVEN HUB", "Esa canción ya está en la lista.") return end
-        end
-        table.insert(SongList, { Name = NewName, Id = id })
-        RefreshDropdownOptions()
-        notify("KEVEN HUB", "Añadida: " .. NewName)
-    end,
-})
-
-Backgrounds = {
-    { Name = "Goku", ID = "7607741428", Reference = "rbxthumb://type=Asset&id=7607741428&w=420&h=420" },
-    { Name = "Gojo", ID = "6158254966", Reference = "rbxthumb://type=Asset&id=6158254966&w=420&h=420" },
-    { Name = "Naruto Sage", ID = "7760651341", Reference = "rbxthumb://type=Asset&id=7760651341&w=420&h=420" },
-    { Name = "Luffy", ID = "8964489619", Reference = "rbxthumb://type=Asset&id=8964489619&w=420&h=420" },
-    { Name = "Nezuko", ID = "5444303502", Reference = "rbxthumb://type=Asset&id=5444303502&w=420&h=420" },
-    { Name = "Anime Boy", ID = "8592618664", Reference = "rbxthumb://type=Asset&id=8592618664&w=420&h=420" },
-    { Name = "Naruto", ID = "6741772776", Reference = "rbxthumb://type=Asset&id=6741772776&w=420&h=420" },
-    { Name = "One Piece", ID = "10691483479", Reference = "rbxthumb://type=Asset&id=10691483479&w=420&h=420" },
-    { Name = "Demon Slayer", ID = "7101650544", Reference = "rbxthumb://type=Asset&id=7101650544&w=420&h=420" },
-    { Name = "Gojo Manga", ID = "6158261939", Reference = "rbxthumb://type=Asset&id=6158261939&w=420&h=420" },
-    { Name = "Manga", ID = "6692904242", Reference = "rbxthumb://type=Asset&id=6692904242&w=420&h=420" },
-    { Name = "Anime Icons", ID = "10039644999", Reference = "rbxthumb://type=Asset&id=10039644999&w=420&h=420" },
-}
-
-SelectedFondo = Backgrounds[1]
-SelectedTheme = "Dark"
-FondoNames = {}
-for _, fondo in ipairs(Backgrounds) do table.insert(FondoNames, fondo.Name) end
-
-Tabs.Fondos:Dropdown({
-    Title = "Seleccionar fondo",
-    Values = FondoNames,
-    Value = SelectedFondo.Name,
-    Callback = function(Value)
-        for _, fondo in ipairs(Backgrounds) do
-            if fondo.Name == Value then SelectedFondo = fondo; break end
-        end
-    end,
-})
-
-function esFondoDelHub(imagen)
-    if not imagen then return false end
-    for _, f in ipairs(Backgrounds) do
-        if imagen:find(f.ID, 1, true) then return true end
-    end
-    return false
-end
-
-function FindBackground()
-    local possibleRoots = { game:GetService("CoreGui"), game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui") }
-    for _, root in ipairs(possibleRoots) do
-        if root then
-            for _, obj in ipairs(root:GetDescendants()) do
-                if obj:IsA("ImageLabel") and esFondoDelHub(obj.Image) then
-                    return obj
-                end
-            end
-        end
-    end
-    return nil
-end
-
-function FixBackgroundLayer(Background)
-    Background.ZIndex = 0
-    Background.Active = false
-    local Parent = Background.Parent
-    if Parent then
-        for _, obj in ipairs(Parent:GetDescendants()) do
-            if obj:IsA("GuiObject") and obj ~= Background then
-                if obj.ZIndex <= Background.ZIndex then obj.ZIndex = Background.ZIndex + 1 end
-            end
-        end
-    end
-end
-
-function ApplySelectedBackground()
-    local Background = FindBackground()
-    if Background then
-        Background.Image = SelectedFondo.Reference
-        FixBackgroundLayer(Background)
-        return true
-    end
-    return false
-end
-
-Tabs.Fondos:Button({
-    Title = "Aplicar",
-    Callback = function()
-        if not ApplySelectedBackground() then
-            warn("No se encontró el fondo de WindUI.")
-        end
-    end
-})
-
-Tabs.Fondos:Section({ Title = "Tema de la Interfaz", Icon = "solar:palette-bold" })
-
-Tabs.Fondos:Dropdown({
-    Title = "Seleccionar Tema",
-    Desc = "Cambia el tema de color de la WindUI",
-    Icon = "solar:palette-bold",
-    Values = { "Midnight", "Dark", "Red", "Indigo" },
-    Value = "Dark",
-    Callback = function(Value)
-        SelectedTheme = Value
-        pcall(function() WindUI:SetTheme(Value) end)
-    end
-})
-
-Tabs.Fondos:Space()
-Tabs.Fondos:Paragraph({ Title = "Nota", Desc = "Si un fondo sale en blanco o negro, el asset está privado. Cambia a otro." })
-
-EmoteList = {
-    { Name = "Wave", Id = "507770239", Loop = false },
-    { Name = "Point", Id = "507770453", Loop = false },
-    { Name = "Cheer", Id = "507770677", Loop = false },
-    { Name = "Laugh", Id = "507770818", Loop = false },
-    { Name = "Dance 1", Id = "507771019", Loop = true },
-    { Name = "Dance 1 (B)", Id = "507771955", Loop = true },
-    { Name = "Dance 1 (C)", Id = "507772104", Loop = true },
-    { Name = "Dance 2", Id = "507776043", Loop = true },
-    { Name = "Dance 2 (B)", Id = "507776720", Loop = true },
-    { Name = "Dance 2 (C)", Id = "507776879", Loop = true },
-    { Name = "Dance 3", Id = "507777268", Loop = true },
-    { Name = "Dance 3 (B)", Id = "507777451", Loop = true },
-    { Name = "Dance 3 (C)", Id = "507777623", Loop = true },
-    { Name = "Hype Dance", Id = "3695333486", Loop = true },
-    { Name = "Monkey", Id = "3333499508", Loop = true },
-    { Name = "Around Town", Id = "3303391864", Loop = true },
-    { Name = "Dorky", Id = "4212455378", Loop = true },
-    { Name = "Line Dance", Id = "4049037604", Loop = true },
-    { Name = "Side to Side", Id = "3333136415", Loop = true },
-    { Name = "Baby Dance", Id = "4265725525", Loop = true },
-    { Name = "Robot Dance", Id = "3338025566", Loop = true },
-    { Name = "Celebrate", Id = "3994127840", Loop = true },
-}
-
-HighestPriority = (Enum.AnimationPriority.Action4 and Enum.AnimationPriority.Action4) or Enum.AnimationPriority.Action
-CurrentEmoteTrack = nil
-SelectedEmoteId = nil
-SelectedEmoteLoop = true
-MovementConnections = {}
-
-function StopEmote()
-    local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-    local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-    if animator then
-        for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-            if track.Animation and track.Animation.AnimationId ~= "" then track:Stop(0) end
-        end
-    end
-    CurrentEmoteTrack = nil
-end
-
-function ClearMovementConnections()
-    for _, conn in ipairs(MovementConnections) do conn:Disconnect() end
-    MovementConnections = {}
-end
-
-function BindMovementDetection(humanoid)
-    ClearMovementConnections()
-    table.insert(MovementConnections, humanoid.Running:Connect(function(speed)
-        if speed > 0.1 and CurrentEmoteTrack then StopEmote() end
-    end))
-    table.insert(MovementConnections, humanoid.Jumping:Connect(function()
-        if CurrentEmoteTrack then StopEmote() end
-    end))
-    table.insert(MovementConnections, humanoid.StateChanged:Connect(function(_, newState)
-        if not CurrentEmoteTrack then return end
-        if newState == Enum.HumanoidStateType.Freefall or newState == Enum.HumanoidStateType.Jumping or newState == Enum.HumanoidStateType.Swimming or newState == Enum.HumanoidStateType.Climbing then
-            StopEmote()
-        end
-    end))
-end
-
-function GetHumanoid()
-    local character = player.Character
-    if not character then return nil end
-    return character:FindFirstChildOfClass("Humanoid")
-end
-
-function OnCharacterAdded(character)
-    CurrentEmoteTrack = nil
-    local humanoid = character:WaitForChild("Humanoid", 5)
-    if humanoid then BindMovementDetection(humanoid) end
-end
-
-if player.Character then OnCharacterAdded(player.Character) end
-player.CharacterAdded:Connect(OnCharacterAdded)
-
-function PlayEmote(id, loop)
-    local humanoid = GetHumanoid()
-    if not humanoid then return end
-    if humanoid.RigType ~= Enum.HumanoidRigType.R15 then return end
-    StopEmote()
-    local animator = humanoid:FindFirstChildOfClass("Animator")
-    if not animator then animator = Instance.new("Animator"); animator.Parent = humanoid end
-    local animation = Instance.new("Animation")
-    animation.AnimationId = "rbxassetid://" .. id
-    local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
-    if ok and track then
-        track.Priority = HighestPriority
-        track.Looped = loop
-        CurrentEmoteTrack = track
-        track:Play(0, 1, 1)
-    end
-end
-
-function EmoteLabel(emote) return emote.Name .. " (" .. emote.Id .. ")" end
-
-Tabs.Emotes:Section({ Title = "Emotes disponibles", Icon = "solar:emoji-funny-circle-bold" })
-
-EmoteDropdown = Tabs.Emotes:Dropdown({
-    Title = "Emote",
-    Desc = "Elige un emote para tu personaje (requiere avatar R15)",
-    Icon = "solar:playlist-bold",
-    Values = (function()
-        local options = {}
-        for _, emote in ipairs(EmoteList) do table.insert(options, EmoteLabel(emote)) end
-        return options
-    end)(),
-    Callback = function(selected)
-        for _, emote in ipairs(EmoteList) do
-            if selected == EmoteLabel(emote) then
-                SelectedEmoteId = emote.Id
-                SelectedEmoteLoop = emote.Loop
-                break
-            end
-        end
-    end,
-})
-
-Tabs.Emotes:Section({ Title = "Controles", Icon = "solar:tuning-2-bold" })
-
-Tabs.Emotes:Button({ Title = "Reproducir emote", Desc = "Reproduce el emote seleccionado en tu personaje", Icon = "solar:play-circle-bold", Variant = "Primary", Callback = function()
-    if SelectedEmoteId then PlayEmote(SelectedEmoteId, SelectedEmoteLoop) end
-end })
-Tabs.Emotes:Button({ Title = "Detener emote", Desc = "Detiene el emote actual", Icon = "solar:close-circle-bold", Variant = "Danger", Callback = function() StopEmote() end })
-
-Tabs.Emotes:Section({ Title = "IDs de emotes", Icon = "solar:playlist-bold" })
-NewEmoteName, NewEmoteId = "", ""
-NewEmoteLoop = true
-Tabs.Emotes:Input({ Title = "Nombre del emote", Icon = "solar:text-field-bold", Placeholder = "Ej: Mi emote", Callback = function(value) NewEmoteName = value end })
-Tabs.Emotes:Input({ Title = "ID de Roblox (rbxassetid)", Icon = "solar:hashtag-bold", Placeholder = "Ej: 1234567890", Callback = function(value) NewEmoteId = value end })
-Tabs.Emotes:Toggle({ Title = "Repetir en bucle", Desc = "Actívalo solo si el emote es un baile hecho para loopearse", Value = true, Callback = function(state) NewEmoteLoop = state end })
-
-function RefreshEmoteDropdown()
-    local options = {}
-    for _, emote in ipairs(EmoteList) do table.insert(options, EmoteLabel(emote)) end
-    if EmoteDropdown and EmoteDropdown.Refresh then EmoteDropdown:Refresh(options) end
-end
-
-Tabs.Emotes:Button({
-    Title = "Añadir emote",
-    Desc = "Guarda el nombre, ID y loop en la lista",
-    Icon = "solar:add-circle-bold",
-    Variant = "Primary",
-    Callback = function()
-        if NewEmoteName ~= "" and NewEmoteId ~= "" then
-            for _, emote in ipairs(EmoteList) do if emote.Id == NewEmoteId then return end end
-            table.insert(EmoteList, { Name = NewEmoteName, Id = NewEmoteId, Loop = NewEmoteLoop })
-            RefreshEmoteDropdown()
-        end
-    end,
-})
-
-KORBLOX_ASSETS = {
-    ["Left Leg"] = {
-        id = "rbxassetid://139607673", targetBodyPart = "LeftUpperLeg",
-        partsToHide = {"LeftUpperLeg", "LeftLowerLeg", "LeftFoot"},
-        scale = Vector3.new(1.0, 1.0, 1.0), audio = "rbxassetid://87998522263554",
-        offset = CFrame.new(0, 0, 0) * CFrame.Angles(0, 0, 0),
-    },
-    ["Right Leg"] = {
-        id = "rbxassetid://139607718", targetBodyPart = "RightUpperLeg",
-        partsToHide = {"RightUpperLeg", "RightLowerLeg", "RightFoot"},
-        scale = Vector3.new(1.0, 1.0, 1.0), audio = "rbxassetid://135315310485417",
-        offset = CFrame.new(0, 0, 0) * CFrame.Angles(0, 0, 0),
-    }
-}
-
-KorbloxEnabled = false
-korbloxSavedTransparency = {}
-
-function attachKorbloxMesh(itemName, config)
-    local character = player.Character
-    if not character then return false end
-    local targetPart = character:WaitForChild(config.targetBodyPart, 2)
-    if not targetPart then return false end
-
-    local oldAsset = character:FindFirstChild("Korblox_" .. itemName:gsub("%s+", ""))
-    if oldAsset then oldAsset:Destroy() end
-
-    for _, partName in ipairs(config.partsToHide) do
-        local limb = character:FindFirstChild(partName)
-        if limb and limb:IsA("BasePart") then
-            if korbloxSavedTransparency[partName] == nil then
-                korbloxSavedTransparency[partName] = limb.Transparency
-            end
-            limb.Transparency = 1
-        end
-    end
-
-    local success, objects = pcall(function() return game:GetObjects(config.id) end)
-    if not success or not objects or #objects == 0 then return false end
-    local assetModel = objects[1]
-    assetModel.Name = "Korblox_" .. itemName:gsub("%s+", "")
-    local mainMesh = assetModel:IsA("BasePart") and assetModel or assetModel:FindFirstChildWhichIsA("BasePart", true)
-    if not mainMesh then return false end
-    mainMesh.Size = mainMesh.Size * config.scale
-    mainMesh.CanCollide = false
-    mainMesh.CFrame = targetPart.CFrame * config.offset
-    local weld = Instance.new("WeldConstraint")
-    weld.Part0 = targetPart
-    weld.Part1 = mainMesh
-    weld.Parent = mainMesh
-    assetModel.Parent = character
-
-    if config.audio then
-        local sound = Instance.new("Sound")
-        sound.SoundId = config.audio
-        sound.Volume = 0.5
-        sound.Parent = mainMesh
-        sound:Play()
-        game:GetService("Debris"):AddItem(sound, 3)
-    end
-    return true
-end
-
-function applyKorblox()
-    if not KorbloxEnabled then return end
-    local config = KORBLOX_ASSETS["Right Leg"]
-    local ok = attachKorbloxMesh("Right Leg", config)
-    if not ok then
-        task.wait(0.2)
-        attachKorbloxMesh("Right Leg", config)
-    end
-end
-
-function removeKorblox()
-    local character = player.Character
-    if not character then return end
-    local assetName = "Korblox_RightLeg"
-    local asset = character:FindFirstChild(assetName)
-    if asset then pcall(function() asset:Destroy() end) end
-    for partName, orig in pairs(korbloxSavedTransparency) do
-        local limb = character:FindFirstChild(partName)
-        if limb and limb:IsA("BasePart") then pcall(function() limb.Transparency = orig end) end
-    end
-    korbloxSavedTransparency = {}
-end
-
-HEADLESS_ASSET_ID = 134082579
-HeadlessEnabled = false
-insertedHeadlessAccessory = nil
-
-function setHeadlessTransparency(enabled)
-    local character = player.Character
-    if not character then return end
-
-    local head = character:FindFirstChild("Head")
-    if head then
-        head.Transparency = enabled and 1 or 0
-        local faceDecal = head:FindFirstChildOfClass("Decal")
-        if faceDecal then
-            faceDecal.Transparency = enabled and 1 or 0
-        end
-    end
-end
-
-function setHeadless(enabled)
-    local character = player.Character
-    if not character then return end
-
-    if enabled then
-        character:WaitForChild("Head", 2)
-        setHeadlessTransparency(true)
-
-        if insertedHeadlessAccessory and insertedHeadlessAccessory.Parent ~= character then
-            insertedHeadlessAccessory = nil
-        end
-        if insertedHeadlessAccessory then return end
-
-        local success, result = pcall(function()
-            return game:GetObjects("rbxassetid://" .. tostring(HEADLESS_ASSET_ID))
-        end)
-
-        if success and result and #result > 0 then
-            local rootModel = result[1]
-            local model = nil
-            if rootModel:IsA("Accessory") then
-                model = rootModel
-            else
-                for _, descendant in ipairs(rootModel:GetDescendants()) do
-                    if descendant:IsA("Accessory") then
-                        model = descendant
-                        break
-                    end
-                end
-                model = model or (rootModel:IsA("Model") and rootModel or nil)
-            end
-
-            if model then
-                if model:IsA("Accessory") then
-                    local humanoid = character:FindFirstChildOfClass("Humanoid")
-                    local addSuccess = humanoid and pcall(function()
-                        humanoid:AddAccessory(model)
-                    end)
-                    if not addSuccess then
-                        model.Parent = character
-                    end
-                else
-                    model.Parent = character
-                end
-                insertedHeadlessAccessory = model
-            end
-        else
-            warn("[Headless] Failed to load headless asset: " .. tostring(result))
-        end
-    else
-        setHeadlessTransparency(false)
-        if insertedHeadlessAccessory then
-            insertedHeadlessAccessory:Destroy()
-            insertedHeadlessAccessory = nil
-        end
-    end
-end
-
-player.CharacterAdded:Connect(function(character)
-    korbloxSavedTransparency = {}
-    insertedHeadlessAccessory = nil
-
-    if KorbloxEnabled then
-        task.spawn(function()
-            task.wait(0.1)
-            applyKorblox()
-        end)
-    end
-    if HeadlessEnabled then
-        task.spawn(function()
-            task.wait(0.1)
-            setHeadless(true)
-        end)
-    end
-end)
-
-Tabs.Items:Section({ Title = "Items", Icon = "solar:crown-star-bold" })
-
-Tabs.Items:Toggle({
-    Title = "Aplicar Headless",
-    Desc = "Headless visual",
-    Value = false,
-    Callback = function(v)
-        HeadlessEnabled = v
-        if v then
-            setHeadless(true)
-        else
-            setHeadless(false)
-        end
-    end
-})
-
-Tabs.Items:Toggle({
-    Title = "Aplicar Korblox",
-    Desc = "Korblox visual",
-    Value = false,
-    Callback = function(v)
-        KorbloxEnabled = v
-        if v then applyKorblox() else removeKorblox() end
-    end
-})
-
-Tabs.Com:Section({ Title = "Comunidad", Icon = "solar:chat-line-bold" })
-
-Tabs.Com:Paragraph({
-    Title = "Únete a los grupos para no perderte las novedades de KEVEN HUB.",
-    Desc = "",
-})
-
-Tabs.Com:Paragraph({
-    Title = "Únete al canal de WhatsApp",
-    Desc = "Haz clic en el botón para copiar el enlace del canal oficial de KEVEN HUB.",
-    Thumbnail = "rbxthumb://type=Asset&id=134340713001451&w=420&h=420",
-    ThumbnailSize = 128,
-    Buttons = {
-        {
-            Title = "Copiar enlace de WhatsApp",
-            Callback = function()
-                local whatsappLink = "https://whatsapp.com/channel/0029VbDtmDY2v1Is2rppES40"
-                local copied = pcall(function()
-                    if setclipboard then
-                        setclipboard(whatsappLink)
-                    else
-                        error("El ejecutor no ofrece portapapeles")
-                    end
-                end)
-
-                pcall(function()
-                    game:GetService("StarterGui"):SetCore("SendNotification", {
-                        Title = copied and "¡Enlace copiado!" or "KEVEN HUB",
-                        Text = copied and "Abre WhatsApp y pega el enlace del canal." or "No se pudo copiar; revisa si tu ejecutor permite copiar texto.",
-                        Duration = 5
-                    })
-                end)
-            end,
-        },
-    },
-})
-
-Tabs.Avisos:Section({ Title = "Aviso", Icon = "solar:shield-warning-bold" })
-Tabs.Avisos:Paragraph({ Title = "El kill all sigue en fase beta, no es recomendable en sv público.", Desc = "" })
-Tabs.Avisos:Paragraph({ Title = "Si te sale ban usando kill all: apaga el modo instantáneo y baja la velocidad de recorrido a 20.", Desc = "" })
-Tabs.Avisos:Paragraph({ Title = "El equipo de nexvyr no se hace responsable si resultas baneado del juego, úsalo bajo tu propia responsabilidad.", Desc = "" })
-
-Tabs.Avisos:Section({ Title = "Teclas", Icon = "solar:keyboard-bold" })
-
-Tabs.Avisos:Keybind({
-    Title = "Tecla para abrir UI",
-    Value = Keybinds.ToggleUI,
-    Callback = function(k)
-        Keybinds.ToggleUI = k
-        pcall(function() Window:SetToggleKey(Enum.KeyCode[k]) end)
-    end
-})
-
-Tabs.Avisos:Button({
-    Title = "Resetear Tecla UI",
-    Desc = "Restablece esta tecla a su valor predeterminado.",
-    Callback = function()
-        Keybinds.ToggleUI = "RightControl"
-        pcall(function() Window:SetToggleKey(Enum.KeyCode.RightControl) end)
-    end
-})
-
 Tabs.Owners:Section({ Title = "CREADOR OFICIAL", Icon = "solar:crown-bold" })
 
 ownersPara = Tabs.Owners:Paragraph({
-    Title = "<b>KEVEN HUB</b>",
-        Desc = "<font color='#FFD700'><b>[FOUNDER]</b></font> <b>KEVEN HUB</b>\nFundador y creador del proyecto KEVEN HUB",
-    Image = "rbxthumb://type=Asset&id=14653905878&w=420&h=420",
-    ImageSize = 72
+    Title = "<b>A L E X</b>",
+    Desc = "<font color='#FFD700'><b>[OWNER]</b></font> <b>TikTok: alex@11</b>\nTodos los créditos para alex@11"
 })
 
 Tabs.Owners:Section({ Title = "NOTAS", Icon = "solar:document-text-bold" })
 
 notesPara = Tabs.Owners:Paragraph({
-    Title = "MENSAJE DEL CREADOR",
-    Desc = "Hola, bienvenido a KEVEN HUB. Gracias por usar KEVEN HUB y apoyar sus futuras actualizaciones."
+    Title = "MENSAJE DEL OWNER",
+    Desc = "Script personalizado por alex@11 en TikTok. Gracias por usar A L E X."
 })
 
 Tabs.Guardado:Section({ Title = "Gestor de Configs", Icon = "solar:diskette-bold" })
 
-configFolder = "NexvyrHub_Configs_WindUI"
+configFolder = "AlexHub_Configs_WindUI"
 if isfolder and not isfolder(configFolder) then pcall(function() makefolder(configFolder) end) end
 
 availableConfigs = { "Ninguna" }
@@ -5181,7 +4175,7 @@ function refreshConfigs()
     end)
 end
 
-Tabs.Guardado:Button({ Title = "Actualizar Lista", Icon = "solar:refresh-bold", Variant = "Secondary", Callback = function() refreshConfigs(); notify("KEVEN HUB", "Lista actualizada.") end })
+Tabs.Guardado:Button({ Title = "Actualizar Lista", Icon = "solar:refresh-bold", Variant = "Secondary", Callback = function() refreshConfigs(); notify("A L E X", "Lista actualizada.") end })
 Tabs.Guardado:Input({ Title = "Nombre para Guardar", Placeholder = "Ej: Config 1, Config 2...", Icon = "solar:text-field-bold", Callback = function(Text) customConfigName = Text end })
 
 deleteConfirmPending = false
@@ -5206,11 +4200,11 @@ Tabs.Guardado:Button({
                 end)
             end
             refreshConfigs()
-            notify("KEVEN HUB", "Configuraciones eliminadas.")
+            notify("A L E X", "Configuraciones eliminadas.")
         else
             deleteConfirmPending = true
             deleteConfirmTime = now
-            notify("KEVEN HUB", "¿Seguro? Presiona de nuevo para confirmar.")
+            notify("A L E X", "¿Seguro? Presiona de nuevo para confirmar.")
         end
     end
 })
@@ -5228,7 +4222,7 @@ Tabs.Guardado:Button({
         local finalName = customConfigName:gsub("[^%w%s%-]", "")
         if finalName == "" then finalName = selectedConfig end
         if finalName == "" or finalName == "Ninguna" then
-            notify("KEVEN HUB", "Escribe un nombre para guardar.")
+            notify("A L E X", "Escribe un nombre para guardar.")
             return
         end
         local path = configFolder .. "/" .. finalName .. ".json"
@@ -5242,6 +4236,8 @@ Tabs.Guardado:Button({
                 ["Silent Aim (FOV)"] = silentAimFovEnabled,
                 ["Mostrar Círculo FOV"] = fovVisiblePreference,
                 ["ESP Jugadores"] = espEnabled,
+                ["ESP Lineas"] = espLinesEnabled,
+                ["ESP Cajas"] = espBoxesEnabled,
                 ["ESP Glow"] = espSettings.Glow,
                 ["Kill All"] = KillAllEnabled,
                 ["Hitbox Activar"] = hitboxEnabled,
@@ -5249,55 +4245,45 @@ Tabs.Guardado:Button({
                 ["Hitbox Grande"] = hitboxBigEnabled,
                 ["Hitbox Grande Invisible"] = hitboxBigInvisible,
                 ["Team Check"] = teamCheckEnabled,
-                ["Headless"] = HeadlessEnabled,
-                ["Korblox"] = KorbloxEnabled,
                 ["Fly"] = flyEnabled,
                 ["Speed"] = speedEnabled,
                 ["Speed Variacion"] = speedVariacion,
-                ["Under Map"] = underEnabled,
-                ["Título Arcoíris"] = rainbowEnabled,
                 ["KillAll Instant"] = KILLALL_INSTANT_MODE,
                 ["KillAll Solo Cuchillo"] = KILLALL_REQUIRE_KNIFE,
-                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY,
-                ["Destruir tocando"] = structManualEnabled
+                ["KillAll Priorizar Mira"] = KILLALL_CROSSHAIR_PRIORITY
             },
             Sliders = {
                 ["Tamaño del FOV"] = fovRadius,
                 ["Tamaño de Hitbox"] = hitboxSize,
                 ["Tamaño Hitbox Grande"] = hitboxBigSize,
-                ["Volumen Kill Sound"] = KillSoundVolume,
                 ["Velocidad Fly"] = flySpeed,
                 ["Velocidad Speed"] = speedValue,
-                ["Under Profundidad"] = underDepth,
-                ["Under Velocidad"] = underSpeed,
                 ["KillAll Distancia Max"] = KILLALL_MAX_TARGET_DISTANCE,
                 ["KillAll Swing"] = KILLALL_SWING_INTERVAL,
                 ["KillAll Recorrido"] = KILLALL_MOVE_SPEED
             },
             Colors = {
                 ["Color de Hitbox"] = {R = hitboxColor.R, G = hitboxColor.G, B = hitboxColor.B},
-                ["Color de Hitbox Grande"] = {R = hitboxBigColor.R, G = hitboxBigColor.G, B = hitboxBigColor.B},
-                ["Color del ESP"] = {R = espColor.R, G = espColor.G, B = espColor.B}
+                ["Color de Hitbox Grande"] = {R = hitboxBigColor.R, G = hitboxBigColor.G, B = hitboxBigColor.B}
             },
             Extras = {
                 ["Parte Silent Aim"] = silentAimTargetPart,
                 ["Nombre Hitbox"] = hitboxNombre,
-                ["Fondo"] = SelectedFondo.Name,
-                ["Tema"] = SelectedTheme
+                ["Modo Color Visual"] = visualColorMode
             }
         }
         if writefile then
             local sEncode, encodedData = pcall(function() return HttpService:JSONEncode(configData) end)
             if sEncode then
                 pcall(function() writefile(path, encodedData) end)
-                notify("KEVEN HUB", "Guardado como: " .. finalName)
+                notify("A L E X", "Guardado como: " .. finalName)
                 refreshConfigs()
                 pcall(function() configDropdown:Select(finalName) end)
             else
-                notify("KEVEN HUB", "Error interno al procesar los datos.")
+                notify("A L E X", "Error interno al procesar los datos.")
             end
         else
-            notify("KEVEN HUB", "Tu ejecutor no soporta guardar archivos.")
+            notify("A L E X", "Tu ejecutor no soporta guardar archivos.")
         end
     end
 })
@@ -5308,7 +4294,7 @@ Tabs.Guardado:Button({
     Variant = "Primary",
     Callback = function()
         if selectedConfig == "Ninguna" or selectedConfig == "" then
-            notify("KEVEN HUB", "No hay ninguna configuración seleccionada.")
+            notify("A L E X", "No hay ninguna configuración seleccionada.")
             return
         end
         local path = configFolder .. "/" .. selectedConfig .. ".json"
@@ -5321,8 +4307,14 @@ Tabs.Guardado:Button({
                     if decoded.Toggles["Equipar pistola"] ~= nil then equipGunEnabled = decoded.Toggles["Equipar pistola"] secureLoadToggle(UIElements.TogEquipGun, equipGunEnabled) end
                     if decoded.Toggles["Silent Aim (Manual)"] ~= nil then silentAimManualEnabled = decoded.Toggles["Silent Aim (Manual)"] secureLoadToggle(UIElements.TogSilentAimManual, silentAimManualEnabled) end
                     if decoded.Toggles["Silent Aim (FOV)"] ~= nil then silentAimFovEnabled = decoded.Toggles["Silent Aim (FOV)"] secureLoadToggle(UIElements.TogSilentAimFOV, silentAimFovEnabled) end
-                    if decoded.Toggles["Mostrar Círculo FOV"] ~= nil then fovVisiblePreference = decoded.Toggles["Mostrar Círculo FOV"] secureLoadToggle(UIElements.TogShowFOV, fovVisiblePreference) end
+                    if decoded.Toggles["Mostrar Círculo FOV"] ~= nil then
+                        fovVisiblePreference = decoded.Toggles["Mostrar Círculo FOV"]
+                        secureLoadToggle(UIElements.TogShowFOV, fovVisiblePreference)
+                        secureLoadToggle(UIElements.TogVisFOV, fovVisiblePreference)
+                    end
                     if decoded.Toggles["ESP Jugadores"] ~= nil then espEnabled = decoded.Toggles["ESP Jugadores"] secureLoadToggle(UIElements.TogEsp, espEnabled) end
+                    if decoded.Toggles["ESP Lineas"] ~= nil then espLinesEnabled = decoded.Toggles["ESP Lineas"] secureLoadToggle(UIElements.TogEspLines, espLinesEnabled) end
+                    if decoded.Toggles["ESP Cajas"] ~= nil then espBoxesEnabled = decoded.Toggles["ESP Cajas"] secureLoadToggle(UIElements.TogEspBoxes, espBoxesEnabled) end
                     if decoded.Toggles["ESP Glow"] ~= nil then espSettings.Glow = decoded.Toggles["ESP Glow"] secureLoadToggle(UIElements.TogEspGl, espSettings.Glow) end
                     if decoded.Toggles["Kill All"] ~= nil then
                         KillAllEnabled = decoded.Toggles["Kill All"]
@@ -5333,24 +4325,9 @@ Tabs.Guardado:Button({
                     if decoded.Toggles["Hitbox Grande"] ~= nil then hitboxBigEnabled = decoded.Toggles["Hitbox Grande"] end
                     if decoded.Toggles["Hitbox Grande Invisible"] ~= nil then hitboxBigInvisible = decoded.Toggles["Hitbox Grande Invisible"] end
                     if decoded.Toggles["Team Check"] ~= nil then teamCheckEnabled = decoded.Toggles["Team Check"] end
-                    if decoded.Toggles["Headless"] ~= nil then
-                        HeadlessEnabled = decoded.Toggles["Headless"]
-                        if HeadlessEnabled then setHeadless(true) else setHeadless(false) end
-                    end
-                    if decoded.Toggles["Korblox"] ~= nil then
-                        KorbloxEnabled = decoded.Toggles["Korblox"]
-                        if KorbloxEnabled then applyKorblox() else removeKorblox() end
-                    end
-                    if decoded.Toggles["Título Arcoíris"] ~= nil then
-                        rainbowEnabled = decoded.Toggles["Título Arcoíris"]
-                        secureLoadToggle(UIElements.TogRainbow, rainbowEnabled)
-                    end
                     if decoded.Toggles["KillAll Instant"] ~= nil then KILLALL_INSTANT_MODE = decoded.Toggles["KillAll Instant"] end
                     if decoded.Toggles["KillAll Solo Cuchillo"] ~= nil then KILLALL_REQUIRE_KNIFE = decoded.Toggles["KillAll Solo Cuchillo"] end
                     if decoded.Toggles["KillAll Priorizar Mira"] ~= nil then KILLALL_CROSSHAIR_PRIORITY = decoded.Toggles["KillAll Priorizar Mira"] end
-                    if decoded.Toggles["Destruir tocando"] ~= nil then
-                        structManualEnabled = decoded.Toggles["Destruir tocando"]
-                    end
                     if decoded.Toggles["Fly"] ~= nil then
                         if decoded.Toggles["Fly"] then flyStart() else flyStop() end
                         secureLoadToggle(UIElements.TogFly, decoded.Toggles["Fly"])
@@ -5361,25 +4338,13 @@ Tabs.Guardado:Button({
                         if not speedEnabled then speedRestaurar() end
                     end
                     if decoded.Toggles["Speed Variacion"] ~= nil then speedVariacion = decoded.Toggles["Speed Variacion"] end
-                    if decoded.Toggles["Under Map"] ~= nil then
-                        if decoded.Toggles["Under Map"] then underIniciar() else underDetener() end
-                        secureLoadToggle(UIElements.TogUnder, decoded.Toggles["Under Map"])
-                    end
                 end
                 if decoded.Sliders then
                     if decoded.Sliders["Tamaño del FOV"] ~= nil then fovRadius = decoded.Sliders["Tamaño del FOV"] secureLoadToggle(UIElements.SliFOVSize, fovRadius) end
                     if decoded.Sliders["Tamaño de Hitbox"] ~= nil then hitboxSize = decoded.Sliders["Tamaño de Hitbox"] end
                     if decoded.Sliders["Tamaño Hitbox Grande"] ~= nil then hitboxBigSize = decoded.Sliders["Tamaño Hitbox Grande"] end
-                    if decoded.Sliders["Volumen Kill Sound"] ~= nil then
-                        KillSoundVolume = decoded.Sliders["Volumen Kill Sound"]
-                        KillSoundPlayer.Volume = KillSoundVolume
-                        ShootSoundPlayer.Volume = KillSoundVolume
-                        ReloadSoundPlayer.Volume = KillSoundVolume
-                    end
                     if decoded.Sliders["Velocidad Fly"] ~= nil then flySpeed = decoded.Sliders["Velocidad Fly"] end
                     if decoded.Sliders["Velocidad Speed"] ~= nil then speedValue = decoded.Sliders["Velocidad Speed"] end
-                    if decoded.Sliders["Under Profundidad"] ~= nil then underDepth = decoded.Sliders["Under Profundidad"] end
-                    if decoded.Sliders["Under Velocidad"] ~= nil then underSpeed = decoded.Sliders["Under Velocidad"] end
                     if decoded.Sliders["KillAll Distancia Max"] ~= nil then KILLALL_MAX_TARGET_DISTANCE = decoded.Sliders["KillAll Distancia Max"] end
                     if decoded.Sliders["KillAll Swing"] ~= nil then KILLALL_SWING_INTERVAL = decoded.Sliders["KillAll Swing"] end
                     if decoded.Sliders["KillAll Recorrido"] ~= nil then KILLALL_MOVE_SPEED = decoded.Sliders["KillAll Recorrido"] end
@@ -5391,11 +4356,6 @@ Tabs.Guardado:Button({
                     if decoded.Colors["Color de Hitbox Grande"] then
                         hitboxBigColor = Color3.new(decoded.Colors["Color de Hitbox Grande"].R, decoded.Colors["Color de Hitbox Grande"].G, decoded.Colors["Color de Hitbox Grande"].B)
                     end
-                    if decoded.Colors["Color del ESP"] then
-                        local cEsp = Color3.new(decoded.Colors["Color del ESP"].R, decoded.Colors["Color del ESP"].G, decoded.Colors["Color del ESP"].B)
-                        espColor = cEsp
-                        secureLoadToggle(UIElements.ColEsp, cEsp)
-                    end
                 end
                 if decoded.Extras then
                     if decoded.Extras["Parte Silent Aim"] then
@@ -5403,26 +4363,17 @@ Tabs.Guardado:Button({
                         if UIElements.DropSilentAimPart then pcall(function() UIElements.DropSilentAimPart:Select(silentAimTargetPart) end) end
                     end
                     if decoded.Extras["Nombre Hitbox"] then hitboxNombre = decoded.Extras["Nombre Hitbox"] end
-                    if decoded.Extras["Fondo"] then
-                        for _, fondo in ipairs(Backgrounds) do
-                            if fondo.Name == decoded.Extras["Fondo"] then
-                                SelectedFondo = fondo
-                                break
-                            end
-                        end
-                        ApplySelectedBackground()
-                    end
-                    if decoded.Extras["Tema"] then
-                        SelectedTheme = decoded.Extras["Tema"]
-                        pcall(function() WindUI:SetTheme(SelectedTheme) end)
+                    if decoded.Extras["Modo Color Visual"] then
+                        visualColorMode = decoded.Extras["Modo Color Visual"]
+                        if UIElements.DropVisualColor then pcall(function() UIElements.DropVisualColor:Select(visualColorMode) end) end
                     end
                 end
-                notify("KEVEN HUB", "'" .. selectedConfig .. "' cargada con éxito.")
+                notify("A L E X", "'" .. selectedConfig .. "' cargada con éxito.")
             else
-                notify("KEVEN HUB", "Error al leer el archivo.")
+                notify("A L E X", "Error al leer el archivo.")
             end
         else
-            notify("KEVEN HUB", "La configuración no existe.")
+            notify("A L E X", "La configuración no existe.")
         end
     end
 })
@@ -5432,29 +4383,4 @@ task.spawn(function()
     refreshConfigs()
 end)
 
-fechaUpdate = "22/11/2026"
-cosasAgregadas = { "Descarga de la interfaz con 5 espejos y reintento automático", "Botones del fly más grandes, separados y con brillo al pulsarlos", "Punto central en los paneles para arrastrarlos sin tocar botones" }
-cosasArregladas = { "El panel del fly ya no se mueve solo cuando mantienes un botón", "Botones ya no se quedan trabados si sueltas fuera del botón", "Eliminado el Noclip, era el que daba ban" }
-
-function buildUpdateText()
-    local lineas = {}
-    if #cosasAgregadas > 0 then
-        table.insert(lineas, "<font color='#00ff80'><b>Nuevo:</b></font>")
-        for _, texto in ipairs(cosasAgregadas) do table.insert(lineas, "<font color='#00ff80'>+ " .. texto .. "</font>") end
-        if #cosasArregladas > 0 then table.insert(lineas, "") end
-    end
-    if #cosasArregladas > 0 then
-        table.insert(lineas, "<font color='#f1c40f'><b>Arreglos:</b></font>")
-        for _, texto in ipairs(cosasArregladas) do table.insert(lineas, "<font color='#f1c40f'>~ " .. texto .. "</font>") end
-    end
-    return table.concat(lineas, "\n")
-end
-
-Tabs.Update:Section({ Title = "Actualizaciones", Icon = "solar:cloud-download-bold" })
-
-updatePara = Tabs.Update:Paragraph({
-    Title = "Última actualización: " .. fechaUpdate,
-    Desc = buildUpdateText()
-})
-
-notify("KEVEN HUB", "Cargado correctamente.")
+notify("A L E X", "Cargado correctamente • TikTok: alex@11")
