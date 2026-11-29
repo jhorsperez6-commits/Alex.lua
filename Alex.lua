@@ -57,11 +57,9 @@ NotificationsEnabled = false
 
 Keybinds = { ToggleUI = "RightControl", ToggleKillAll = "K", ToggleFly = "F" }
 
--- ================= GRÁFICO BETA MEJORADO (SIN QUEMAR EN BLANCO) =================
+-- ================= GRÁFICO BETA LIMPIO (NITIDEZ Y CONTRASTE NATURAL) =================
 ultra2Enabled = false
 realisticLightEnabled = false
-currentWindSpeed = 20
-currentWindDir = Vector3.new(0.8, 0.12, -0.58).Unit
 
 if _G.DuelosU2_MapConn then
 	_G.DuelosU2_MapConn:Disconnect()
@@ -93,140 +91,40 @@ OriginalLighting = {
 }
 
 DisabledEffects = {}
-HiddenAtmospheres = {}
 CharacterConnections = {}
 CharDescendantConnections = {}
-ToolConnections = {}
 ModifiedParts = {}
 WeaponLights = {}
-WeaponPulseData = {}
-WeaponEffects = {}
 
 GRAPHIC_CONFIG = {
-	clockTime = 16.6,
-	latitude = 26,
-	brightness = 1.65,
-	exposure = -0.05,
-	softness = 0.22,
-	ambient = Color3.fromRGB(78, 84, 108),
-	outdoorAmbient = Color3.fromRGB(110, 118, 148),
-	shiftTop = Color3.fromRGB(245, 212, 182),
-	shiftBottom = Color3.fromRGB(76, 86, 124),
-	ccBrightness = -0.02,
-	ccContrast = 0.14,
-	ccSaturation = 0.10,
-	ccTint = Color3.fromRGB(246, 248, 255),
-	bloomIntensity = 0.22,
-	bloomSize = 20,
-	bloomThreshold = 1.05,
-	sunIntensity = 0.16,
-	sunSpread = 0.65,
-	atmDensity = 0.14,
-	atmOffset = 0.08,
-	atmColor = Color3.fromRGB(190, 202, 232),
-	atmDecay = Color3.fromRGB(98, 110, 152),
-	atmGlare = 0.12,
-	atmHaze = 0.45,
-	dofFar = 0.08,
-	dofNear = 0.0,
-	dofFocus = 48,
-	dofRadius = 56,
-	cloudCover = 0.52,
-	cloudDensity = 0.62,
-	cloudColor = Color3.fromRGB(232, 236, 246),
-	waterColor = Color3.fromRGB(36, 108, 176),
-	charMetalRef = 0.36,
-	charFabricRef = 0.05,
-	charSkinPlasticRef = 0.04,
-	charGlassRef = 0.32,
-	weaponMetalRef = 0.48,
-	weaponGlassRef = 0.42,
-	weaponSurfaceRef = 0.12,
-	weaponLightBrightness = 1.6,
-	weaponLightRange = 11,
-	mapMetalRef = 0.28,
-	mapGlassRef = 0.28,
-	mapSurfaceRef = 0.02,
-	indoorAmbient = Color3.fromRGB(96, 102, 128),
-	indoorOutdoorAmbient = Color3.fromRGB(122, 130, 160),
-	indoorBrightness = 1.75,
-	indoorExposure = 0.0,
-	windSpeed = 20,
-	windDir = Vector3.new(0.8, 0.12, -0.58).Unit,
-	breezeRate = 26,
-	breezeColor = Color3.fromRGB(218, 228, 245),
+	clockTime = 14.2,
+	latitude = 25,
+	brightness = 1.9,
+	exposure = 0.0,
+	softness = 0.15,
+	ambient = Color3.fromRGB(95, 100, 118),
+	outdoorAmbient = Color3.fromRGB(125, 132, 152),
+	shiftTop = Color3.fromRGB(255, 246, 232),
+	shiftBottom = Color3.fromRGB(95, 102, 125),
+	ccBrightness = 0.01,
+	ccContrast = 0.12,
+	ccSaturation = 0.08,
+	ccTint = Color3.fromRGB(255, 255, 255),
+	bloomIntensity = 0.14,
+	bloomSize = 16,
+	bloomThreshold = 1.25,
+	sunIntensity = 0.10,
+	sunSpread = 0.45,
+	weaponLightBrightness = 1.2,
+	weaponLightRange = 8,
+	indoorAmbient = Color3.fromRGB(115, 120, 138),
+	indoorOutdoorAmbient = Color3.fromRGB(140, 146, 166),
+	indoorBrightness = 2.05,
+	indoorExposure = 0.04,
 }
-
-breezeAnchor = Instance.new("Part")
-breezeAnchor.Name = "DuelosU2_BreezeAnchor"
-breezeAnchor.Anchored = true
-breezeAnchor.CanCollide = false
-breezeAnchor.CanQuery = false
-breezeAnchor.CanTouch = false
-breezeAnchor.Transparency = 1
-breezeAnchor.Size = Vector3.new(1, 1, 1)
-breezeAnchor.Parent = workspace
-
-breezeEmitter = Instance.new("ParticleEmitter")
-breezeEmitter.Name = "DuelosU2_BreezeEmitter"
-breezeEmitter.Enabled = false
-breezeEmitter.LightEmission = 0.1
-breezeEmitter.LightInfluence = 0.85
-breezeEmitter.Lifetime = NumberRange.new(2.0, 3.2)
-breezeEmitter.Rate = 0
-breezeEmitter.Rotation = NumberRange.new(0, 360)
-breezeEmitter.RotSpeed = NumberRange.new(-42, 42)
-breezeEmitter.Speed = NumberRange.new(12, 22)
-breezeEmitter.SpreadAngle = Vector2.new(26, 14)
-breezeEmitter.Size = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.04),
-	NumberSequenceKeypoint.new(0.5, 0.08),
-	NumberSequenceKeypoint.new(1, 0.02),
-})
-breezeEmitter.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.25, 0.72),
-	NumberSequenceKeypoint.new(0.75, 0.76),
-	NumberSequenceKeypoint.new(1, 1),
-})
-breezeEmitter.Parent = breezeAnchor
-
-indoorFillAnchor = Instance.new("Part")
-indoorFillAnchor.Name = "DuelosU2_IndoorFillAnchor"
-indoorFillAnchor.Anchored = true
-indoorFillAnchor.CanCollide = false
-indoorFillAnchor.CanQuery = false
-indoorFillAnchor.CanTouch = false
-indoorFillAnchor.Transparency = 1
-indoorFillAnchor.Size = Vector3.new(1, 1, 1)
-indoorFillAnchor.Parent = workspace
-
-indoorFillLight = Instance.new("PointLight")
-indoorFillLight.Name = "DuelosU2_IndoorFillLight"
-indoorFillLight.Enabled = false
-indoorFillLight.Shadows = false
-indoorFillLight.Color = Color3.fromRGB(224, 232, 248)
-indoorFillLight.Brightness = 0.75
-indoorFillLight.Range = 24
-indoorFillLight.Parent = indoorFillAnchor
-
-function configureBreeze(active)
-	if not active then
-		breezeEmitter.Enabled = false
-		breezeEmitter.Rate = 0
-		return
-	end
-	currentWindSpeed = GRAPHIC_CONFIG.windSpeed
-	currentWindDir = GRAPHIC_CONFIG.windDir
-	breezeEmitter.Color = ColorSequence.new(GRAPHIC_CONFIG.breezeColor)
-	breezeEmitter.Speed = NumberRange.new(currentWindSpeed * 0.65, currentWindSpeed * 1.15)
-	breezeEmitter.Rate = GRAPHIC_CONFIG.breezeRate
-	breezeEmitter.Enabled = true
-end
 
 function configureEngine()
 	pcall(function() Lighting.Technology = Enum.Technology.Future end)
-	pcall(function() Lighting.LightingStyle = Enum.LightingStyle.Realistic end)
 	pcall(function() MaterialService.Use2022Materials = true end)
 end
 
@@ -236,48 +134,24 @@ function isNeutralColor(c)
 end
 
 function detectTrueWeaponColor(container)
-	if not container then return Color3.fromRGB(95, 210, 255) end
+	if not container then return Color3.fromRGB(120, 210, 255) end
 	for _, d in ipairs(container:GetDescendants()) do
 		if d:IsA("Light") and d.Name ~= "DuelosU2_WeaponLight" then
 			if not isNeutralColor(d.Color) then
 				local h, s, v = d.Color:ToHSV()
-				return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
+				return Color3.fromHSV(h, math.clamp(s, 0.5, 1.0), math.clamp(v, 0.75, 1.0))
 			end
 		end
 	end
-	for _, d in ipairs(container:GetDescendants()) do
-		if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
-			if d.Name ~= "DuelosU2_WeaponAura" and d.Name ~= "DuelosU2_WeaponSpark" then
-				local c = d.Color.Keypoints[1] and d.Color.Keypoints[1].Value
-				if c and not isNeutralColor(c) then
-					local h, s, v = c:ToHSV()
-					return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
-				end
-			end
-		end
-	end
-	local bestColor = nil
-	local bestScore = -1
 	for _, d in ipairs(container:GetDescendants()) do
 		if d:IsA("BasePart") and d.Transparency < 0.95 then
-			local c = d.Color
-			local _, s, v = c:ToHSV()
-			if s >= 0.14 and v >= 0.12 then
-				local neonBonus = (d.Material == Enum.Material.Neon) and 0.9 or 0
-				local meshBonus = (d:IsA("MeshPart") or d:FindFirstChildOfClass("SpecialMesh")) and 0.3 or 0
-				local score = (s * 1.6) + (v * 0.35) + neonBonus + meshBonus
-				if score > bestScore then
-					bestScore = score
-					bestColor = c
-				end
+			local _, s, v = d.Color:ToHSV()
+			if s >= 0.2 and v >= 0.2 then
+				return d.Color
 			end
 		end
 	end
-	if bestColor then
-		local h, s, v = bestColor:ToHSV()
-		return Color3.fromHSV(h, math.clamp(s, 0.55, 1.0), math.clamp(v, 0.78, 1.0))
-	end
-	return Color3.fromRGB(95, 210, 255)
+	return Color3.fromRGB(120, 210, 255)
 end
 
 function isWeaponLikeName(name)
@@ -285,7 +159,7 @@ function isWeaponLikeName(name)
 	local keys = {
 		"gun", "pistol", "revolver", "rifle", "shotgun", "sniper", "smg",
 		"sword", "blade", "knife", "dagger", "axe", "hammer", "bow", "wand",
-		"weapon", "weap", "duel", "sheriff", "deagle", "ak", "m4", "galaxy", "void"
+		"weapon", "weap", "duel", "sheriff", "deagle", "ak", "m4"
 	}
 	for _, k in ipairs(keys) do
 		if string.find(lower, k, 1, true) then return true end
@@ -293,46 +167,9 @@ function isWeaponLikeName(name)
 	return false
 end
 
-function enhanceWeaponEffectsOnly(weaponObj)
-	if not weaponObj then return end
-	if not WeaponEffects[weaponObj] then
-		WeaponEffects[weaponObj] = {}
-	end
-	for _, desc in ipairs(weaponObj:GetDescendants()) do
-		if desc:IsA("ParticleEmitter") and desc.Name ~= "DuelosU2_WeaponAura" and desc.Name ~= "DuelosU2_WeaponSpark" then
-			if not WeaponEffects[weaponObj][desc] then
-				WeaponEffects[weaponObj][desc] = {
-					LightEmission = desc.LightEmission,
-					Rate = desc.Rate
-				}
-			end
-			pcall(function()
-				desc.LightEmission = 0.65
-				if desc.Rate > 0 then
-					desc.Rate = math.min(desc.Rate * 1.35, 80)
-				end
-			end)
-		elseif desc:IsA("Trail") or desc:IsA("Beam") then
-			if not WeaponEffects[weaponObj][desc] then
-				WeaponEffects[weaponObj][desc] = {
-					LightEmission = desc.LightEmission,
-					WidthScale = desc.WidthScale
-				}
-			end
-			pcall(function()
-				desc.LightEmission = 0.65
-				if desc:IsA("Trail") then
-					desc.WidthScale = NumberSequence.new(1.25)
-				end
-			end)
-		end
-	end
-end
-
 function applyWeaponLife(weaponObj)
 	if not weaponObj or not ultra2Enabled then return end
 	if not (weaponObj:IsA("Tool") or weaponObj:IsA("Model")) then return end
-	local effectCol = detectTrueWeaponColor(weaponObj)
 	local anchor = weaponObj:FindFirstChild("Handle") or (weaponObj:IsA("Model") and weaponObj.PrimaryPart)
 	if not anchor then
 		for _, d in ipairs(weaponObj:GetDescendants()) do
@@ -342,28 +179,6 @@ function applyWeaponLife(weaponObj)
 			end
 		end
 	end
-
-	for _, desc in ipairs(weaponObj:GetDescendants()) do
-		if desc:IsA("BasePart") and desc.Transparency < 0.98 then
-			if not ModifiedParts[desc] then
-				ModifiedParts[desc] = { CastShadow = desc.CastShadow, Reflectance = desc.Reflectance }
-			end
-			desc.CastShadow = true
-			local mat = desc.Material
-			if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
-				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponMetalRef)
-			elseif mat == Enum.Material.Glass then
-				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponGlassRef)
-			elseif mat == Enum.Material.Neon then
-				desc.Reflectance = math.max(desc.Reflectance, 0.15)
-			else
-				desc.Reflectance = math.max(desc.Reflectance, GRAPHIC_CONFIG.weaponSurfaceRef)
-			end
-		end
-	end
-
-	enhanceWeaponEffectsOnly(weaponObj)
-
 	if anchor then
 		local light = WeaponLights[weaponObj]
 		if not light or not light.Parent then
@@ -375,109 +190,19 @@ function applyWeaponLife(weaponObj)
 			light.Shadows = false
 			light.Parent = anchor
 		end
-		light.Color = effectCol
+		light.Color = detectTrueWeaponColor(weaponObj)
 		light.Brightness = GRAPHIC_CONFIG.weaponLightBrightness
 		light.Range = GRAPHIC_CONFIG.weaponLightRange
 		WeaponLights[weaponObj] = light
-		WeaponPulseData[weaponObj] = {
-			light = light,
-			base = GRAPHIC_CONFIG.weaponLightBrightness,
-			phase = (tick() % 6.28),
-		}
-
-		local aura = anchor:FindFirstChild("DuelosU2_WeaponAura")
-		if not aura then
-			aura = Instance.new("ParticleEmitter")
-			aura.Name = "DuelosU2_WeaponAura"
-			aura.LightEmission = 0.65
-			aura.LightInfluence = 0.35
-			aura.Lifetime = NumberRange.new(0.28, 0.52)
-			aura.Rate = 24
-			aura.Speed = NumberRange.new(1.5, 3.5)
-			aura.SpreadAngle = Vector2.new(180, 180)
-			aura.Size = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.22),
-				NumberSequenceKeypoint.new(0.5, 0.12),
-				NumberSequenceKeypoint.new(1, 0),
-			})
-			aura.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.25),
-				NumberSequenceKeypoint.new(0.7, 0.55),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			aura.Parent = anchor
-		end
-		aura.Color = ColorSequence.new(effectCol)
-		aura.Enabled = true
-
-		local spark = anchor:FindFirstChild("DuelosU2_WeaponSpark")
-		if not spark then
-			spark = Instance.new("ParticleEmitter")
-			spark.Name = "DuelosU2_WeaponSpark"
-			spark.LightEmission = 0.7
-			spark.LightInfluence = 0.3
-			spark.Lifetime = NumberRange.new(0.18, 0.35)
-			spark.Rate = 16
-			spark.Speed = NumberRange.new(2.5, 5.5)
-			spark.SpreadAngle = Vector2.new(180, 180)
-			spark.Size = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.1),
-				NumberSequenceKeypoint.new(1, 0),
-			})
-			spark.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.15),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			spark.Parent = anchor
-		end
-		spark.Color = ColorSequence.new(Color3.new(1, 1, 1), effectCol)
-		spark.Enabled = true
-	end
-
-	if not ToolConnections[weaponObj] then
-		ToolConnections[weaponObj] = weaponObj.DescendantAdded:Connect(function(desc)
-			if ultra2Enabled and (desc:IsA("BasePart") or desc:IsA("MeshPart") or desc:IsA("SpecialMesh") or desc:IsA("ParticleEmitter") or desc:IsA("Trail")) then
-				applyWeaponLife(weaponObj)
-			end
-		end)
 	end
 end
 
-function tunePart(part, category)
-	if not part or not part:IsA("BasePart") then return end
-	if part == breezeAnchor or part == indoorFillAnchor or part.Transparency >= 0.98 then return end
+function tunePart(part)
+	if not part or not part:IsA("BasePart") or part.Transparency >= 0.98 then return end
 	if not ModifiedParts[part] then
-		ModifiedParts[part] = { CastShadow = part.CastShadow, Reflectance = part.Reflectance }
+		ModifiedParts[part] = { CastShadow = part.CastShadow }
 	end
 	part.CastShadow = true
-	local mat = part.Material
-	if category == "character" then
-		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charMetalRef)
-		elseif mat == Enum.Material.Glass then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charGlassRef)
-		elseif mat == Enum.Material.Fabric or mat == Enum.Material.Leather then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charFabricRef)
-		else
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.charSkinPlasticRef)
-		end
-	elseif category == "weapon" then
-		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponMetalRef)
-		elseif mat == Enum.Material.Glass then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponGlassRef)
-		elseif mat ~= Enum.Material.Neon then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.weaponSurfaceRef)
-		end
-	else
-		if mat == Enum.Material.Metal or mat == Enum.Material.CorrodedMetal or mat == Enum.Material.DiamondPlate then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapMetalRef)
-		elseif mat == Enum.Material.Glass then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapGlassRef)
-		elseif mat == Enum.Material.Wood or mat == Enum.Material.WoodPlanks or mat == Enum.Material.Cobblestone or mat == Enum.Material.Brick or mat == Enum.Material.Slate or mat == Enum.Material.Concrete or mat == Enum.Material.Sandstone or mat == Enum.Material.Rock or mat == Enum.Material.Marble or mat == Enum.Material.Granite then
-			part.Reflectance = math.max(part.Reflectance, GRAPHIC_CONFIG.mapSurfaceRef)
-		end
-	end
 end
 
 function tuneCharacter(character)
@@ -488,7 +213,7 @@ function tuneCharacter(character)
 	end
 	for _, desc in ipairs(character:GetDescendants()) do
 		if desc:IsA("BasePart") then
-			tunePart(desc, "character")
+			tunePart(desc)
 		elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
 			applyWeaponLife(desc)
 		end
@@ -496,7 +221,7 @@ function tuneCharacter(character)
 	CharDescendantConnections[character] = character.DescendantAdded:Connect(function(desc)
 		if not ultra2Enabled then return end
 		if desc:IsA("BasePart") then
-			tunePart(desc, "character")
+			tunePart(desc)
 		elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
 			applyWeaponLife(desc)
 		end
@@ -523,28 +248,16 @@ end
 function tuneEverything()
 	for _, obj in ipairs(workspace:GetDescendants()) do
 		if obj:IsA("BasePart") then
-			local model = obj:FindFirstAncestorOfClass("Model")
-			local isChar = model and Players:GetPlayerFromCharacter(model) ~= nil
-			local isTool = obj:FindFirstAncestorOfClass("Tool") ~= nil
-			if not isChar then tunePart(obj, isTool and "weapon" or "map") end
+			tunePart(obj)
 		elseif obj:IsA("Tool") or (obj:IsA("Model") and isWeaponLikeName(obj.Name)) then
 			applyWeaponLife(obj)
-		end
-	end
-	local cam = workspace.CurrentCamera
-	if cam then
-		for _, desc in ipairs(cam:GetDescendants()) do
-			if desc:IsA("Model") and isWeaponLikeName(desc.Name) then applyWeaponLife(desc) end
 		end
 	end
 	if not _G.DuelosU2_MapConn then
 		_G.DuelosU2_MapConn = workspace.DescendantAdded:Connect(function(desc)
 			if not ultra2Enabled then return end
 			if desc:IsA("BasePart") then
-				local model = desc:FindFirstAncestorOfClass("Model")
-				local isChar = model and Players:GetPlayerFromCharacter(model) ~= nil
-				local isTool = desc:FindFirstAncestorOfClass("Tool") ~= nil
-				if not isChar then tunePart(desc, isTool and "weapon" or "map") end
+				tunePart(desc)
 			elseif desc:IsA("Tool") or (desc:IsA("Model") and isWeaponLikeName(desc.Name)) then
 				applyWeaponLife(desc)
 			end
@@ -563,41 +276,14 @@ function restoreAllParts()
 	end
 	for part, oldData in pairs(ModifiedParts) do
 		if part and part.Parent then
-			pcall(function()
-				part.CastShadow = oldData.CastShadow
-				part.Reflectance = oldData.Reflectance
-			end)
+			pcall(function() part.CastShadow = oldData.CastShadow end)
 		end
 	end
 	table.clear(ModifiedParts)
-	for wObj, effMap in pairs(WeaponEffects) do
-		if wObj and wObj.Parent then
-			for eff, oldEff in pairs(effMap) do
-				if eff and eff.Parent then
-					pcall(function()
-						if oldEff.LightEmission ~= nil then eff.LightEmission = oldEff.LightEmission end
-						if oldEff.Rate ~= nil then eff.Rate = oldEff.Rate end
-						if oldEff.WidthScale ~= nil and eff:IsA("Trail") then eff.WidthScale = oldEff.WidthScale end
-					end)
-				end
-			end
-		end
-	end
-	table.clear(WeaponEffects)
 	for _, wLight in pairs(WeaponLights) do
 		if wLight and wLight.Parent then wLight:Destroy() end
 	end
 	table.clear(WeaponLights)
-	table.clear(WeaponPulseData)
-	for _, obj in ipairs(workspace:GetDescendants()) do
-		if obj.Name == "DuelosU2_WeaponAura" or obj.Name == "DuelosU2_WeaponSpark" then
-			pcall(function() obj:Destroy() end)
-		end
-	end
-	for _, conn in pairs(ToolConnections) do
-		if conn then conn:Disconnect() end
-	end
-	table.clear(ToolConnections)
 	if _G.DuelosU2_MapConn then
 		_G.DuelosU2_MapConn:Disconnect()
 		_G.DuelosU2_MapConn = nil
@@ -623,30 +309,23 @@ function hookPlayerGraphic(plr)
 end
 
 function syncIndoorRealisticLight()
-	if not ultra2Enabled then
-		indoorFillLight.Enabled = false
-		return
-	end
+	if not ultra2Enabled then return end
 	if realisticLightEnabled then
 		Lighting.Ambient = GRAPHIC_CONFIG.indoorAmbient
 		Lighting.OutdoorAmbient = GRAPHIC_CONFIG.indoorOutdoorAmbient
 		Lighting.Brightness = GRAPHIC_CONFIG.indoorBrightness
 		Lighting.ExposureCompensation = GRAPHIC_CONFIG.indoorExposure
-		indoorFillLight.Enabled = true
 	else
 		Lighting.Ambient = GRAPHIC_CONFIG.ambient
 		Lighting.OutdoorAmbient = GRAPHIC_CONFIG.outdoorAmbient
 		Lighting.Brightness = GRAPHIC_CONFIG.brightness
 		Lighting.ExposureCompensation = GRAPHIC_CONFIG.exposure
-		indoorFillLight.Enabled = false
 	end
 end
 
 function restoreOriginalGraphics()
 	ultra2Enabled = false
 	realisticLightEnabled = false
-	configureBreeze(false)
-	indoorFillLight.Enabled = false
 	for _, child in ipairs(Lighting:GetChildren()) do
 		if string.find(child.Name, "DuelosU2_") then child:Destroy() end
 	end
@@ -654,17 +333,8 @@ function restoreOriginalGraphics()
 		if eff and eff.Parent then eff.Enabled = true end
 	end
 	table.clear(DisabledEffects)
-	for atm, density in pairs(HiddenAtmospheres) do
-		if atm and atm.Parent then atm.Density = density end
-	end
-	table.clear(HiddenAtmospheres)
 	for prop, val in pairs(OriginalLighting) do
 		pcall(function() Lighting[prop] = val end)
-	end
-	local terrain = workspace:FindFirstChildOfClass("Terrain")
-	if terrain then
-		local clouds = terrain:FindFirstChild("DuelosU2_Clouds")
-		if clouds then clouds:Destroy() end
 	end
 	restoreAllParts()
 end
@@ -674,14 +344,9 @@ function applyUltra2Graphics()
 	local p = GRAPHIC_CONFIG
 	pcall(configureEngine)
 	for _, child in ipairs(Lighting:GetChildren()) do
-		if not string.find(child.Name, "DuelosU2_") then
-			if child:IsA("PostEffect") and child.Enabled then
-				child.Enabled = false
-				table.insert(DisabledEffects, child)
-			elseif child:IsA("Atmosphere") and HiddenAtmospheres[child] == nil then
-				HiddenAtmospheres[child] = child.Density
-				pcall(function() child.Density = 0 end)
-			end
+		if not string.find(child.Name, "DuelosU2_") and child:IsA("PostEffect") and child.Enabled then
+			child.Enabled = false
+			table.insert(DisabledEffects, child)
 		end
 	end
 	for _, child in ipairs(Lighting:GetChildren()) do
@@ -698,8 +363,8 @@ function applyUltra2Graphics()
 		Lighting.OutdoorAmbient = p.outdoorAmbient
 		Lighting.ColorShift_Top = p.shiftTop
 		Lighting.ColorShift_Bottom = p.shiftBottom
-		Lighting.EnvironmentDiffuseScale = 0.85
-		Lighting.EnvironmentSpecularScale = 0.85
+		Lighting.EnvironmentDiffuseScale = 0.75
+		Lighting.EnvironmentSpecularScale = 0.65
 	end)
 
 	local cc = Instance.new("ColorCorrectionEffect")
@@ -723,78 +388,8 @@ function applyUltra2Graphics()
 	sun.Spread = p.sunSpread
 	sun.Parent = Lighting
 
-	local atm = Instance.new("Atmosphere")
-	atm.Name = "DuelosU2_Atmosphere"
-	atm.Density = p.atmDensity
-	atm.Offset = p.atmOffset
-	atm.Color = p.atmColor
-	atm.Decay = p.atmDecay
-	atm.Glare = p.atmGlare
-	atm.Haze = p.atmHaze
-	atm.Parent = Lighting
-
-	local dof = Instance.new("DepthOfFieldEffect")
-	dof.Name = "DuelosU2_DoF"
-	dof.FarIntensity = p.dofFar
-	dof.NearIntensity = p.dofNear
-	dof.FocusDistance = p.dofFocus
-	dof.InFocusRadius = p.dofRadius
-	dof.Parent = Lighting
-
-	local terrain = workspace:FindFirstChildOfClass("Terrain")
-	if terrain then
-		pcall(function()
-			terrain.WaterReflectance = 0.85
-			terrain.WaterTransparency = 0.85
-			terrain.WaterWaveSize = 0.16
-			terrain.WaterWaveSpeed = 9
-			terrain.WaterColor = p.waterColor
-		end)
-		local oldClouds = terrain:FindFirstChild("DuelosU2_Clouds")
-		if oldClouds then oldClouds:Destroy() end
-		local clouds = Instance.new("Clouds")
-		clouds.Name = "DuelosU2_Clouds"
-		clouds.Cover = p.cloudCover
-		clouds.Density = p.cloudDensity
-		clouds.Color = p.cloudColor
-		clouds.Parent = terrain
-	end
-
 	pcall(syncIndoorRealisticLight)
-	pcall(configureBreeze, true)
 	pcall(tuneEverything)
-
-	if _G.DuelosU2_LoopConn then
-		_G.DuelosU2_LoopConn:Disconnect()
-		_G.DuelosU2_LoopConn = nil
-	end
-
-	_G.DuelosU2_LoopConn = RunService.RenderStepped:Connect(function()
-		if not ultra2Enabled then return end
-		local cam = workspace.CurrentCamera
-		local char = player.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		if cam then
-			local centerPos = cam.CFrame.Position + cam.CFrame.LookVector * 14
-			breezeAnchor.CFrame = CFrame.lookAt(centerPos, centerPos + currentWindDir)
-			local fillPos = (root and (root.Position + Vector3.new(0, 5.5, 0)))
-				or (cam.CFrame.Position + cam.CFrame.LookVector * 7)
-			indoorFillAnchor.CFrame = CFrame.new(fillPos)
-		end
-		if cam and root and dof and dof.Parent then
-			local dist = (cam.CFrame.Position - root.Position).Magnitude
-			dof.FocusDistance = math.clamp(dist + 14, 18, 140)
-		end
-		local t = tick()
-		for wObj, data in pairs(WeaponPulseData) do
-			if wObj and wObj.Parent and data.light and data.light.Parent then
-				local isEquipped = wObj.Parent:IsA("Model") and Players:GetPlayerFromCharacter(wObj.Parent) ~= nil
-				local mult = isEquipped and 1.15 or 0.75
-				local pulse = 0.88 + 0.12 * math.sin(t * 3.6 + data.phase)
-				data.light.Brightness = data.base * pulse * mult
-			end
-		end
-	end)
 end
 
 Players.PlayerAdded:Connect(hookPlayerGraphic)
@@ -2955,7 +2550,7 @@ Tabs.Inicio:Section({ Title = "Aviso de Actualización", Icon = "solar:bell-bing
 
 Tabs.Inicio:Paragraph({
     Title = "Actualización A L E X",
-    Desc = "• Gráfico Beta calibrado para evitar brillos quemados.\n• Cambio directo entre Gráfico Beta y Gráfico Normal sin key.\n• Modo Arcoíris activo en ESP junto con tonos suaves."
+    Desc = "• Gráfico Beta limpio sin neblina ni desenfoque.\n• Cambio directo entre Gráfico Beta y Gráfico Normal sin key.\n• Modo Arcoíris activo en ESP junto con tonos suaves."
 })
 
 Tabs.Inicio:Section({ Title = "Perfil del Jugador", Icon = "solar:user-bold" })
@@ -3009,7 +2604,7 @@ end
 
 Tabs.Grafico:Button({
     Title = "Cambiar a Gráfico Beta",
-    Desc = "Activa el Gráfico Beta con atmósfera, materiales y efectos en armas.",
+    Desc = "Activa el Gráfico Beta limpio con mejor contraste y nitidez.",
     Icon = "solar:sun-bold",
     Variant = "Primary",
     Callback = function()
@@ -3032,7 +2627,7 @@ Tabs.Grafico:Button({
 
 Tabs.Grafico:Button({
     Title = "Activar / Desactivar Iluminación",
-    Desc = "Alterna la iluminación realista en zonas cerradas (dentro de Gráfico Beta).",
+    Desc = "Alterna la iluminación interior dentro de Gráfico Beta.",
     Icon = "solar:lamp-bold",
     Callback = function()
         if not ultra2Enabled then
@@ -3041,26 +2636,7 @@ Tabs.Grafico:Button({
         realisticLightEnabled = not realisticLightEnabled
         syncIndoorRealisticLight()
         actualizarTextoGrafico()
-        notify("A L E X", realisticLightEnabled and "Iluminación realista: ON" or "Iluminación realista: OFF")
-    end
-})
-
-Tabs.Grafico:Button({
-    Title = "Apagar Efectos Ultra (Mantener Base)",
-    Desc = "Apaga los efectos y ajustes Ultra 2 manteniendo la base.",
-    Icon = "solar:eye-closed-bold",
-    Variant = "Danger",
-    Callback = function()
-        ultra2Enabled = false
-        realisticLightEnabled = false
-        configureBreeze(false)
-        indoorFillLight.Enabled = false
-        for _, child in ipairs(Lighting:GetChildren()) do
-            if string.find(child.Name, "DuelosU2_") then child:Destroy() end
-        end
-        restoreAllParts()
-        actualizarTextoGrafico()
-        notify("A L E X", "Efectos Ultra apagados.")
+        notify("A L E X", realisticLightEnabled and "Iluminación interior: ON" or "Iluminación interior: OFF")
     end
 })
 
